@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="CrewDesk HVAC" />
+  <title>CrewDesk HVAC — East Dammam</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    :root { --brand: #0f172a; --brand-accent: #2563eb; }
+    body[data-accent="emerald"] { --brand: #064e3b; --brand-accent: #059669; }
+    body[data-accent="indigo"] { --brand: #1e1b4b; --brand-accent: #4f46e5; }
+    .bg-brand { background-color: var(--brand); color: #ffffff; }
+    .bg-brand-accent { background-color: var(--brand-accent); color: #ffffff; }
+    @media print {
+      aside, header, nav, #fridayBanner, #broadcastBanner, button, input, select, .no-print { display: none !important; }
+      body, .md\:pl-64 { padding: 0 !important; background: #fff !important; }
+      #dailyClientPrintArea.print-active { display: block !important; }
+      #viewMonthly.print-active { display: block !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row pb-20 md:pb-0" data-accent="blue">
+  <!-- Desktop Left Sidebar (hidden in Top-Bar layout) -->
+  <aside id="desktopSidebar" class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200/80 z-30">
+    <div class="p-5 flex items-center gap-3">
+      <div id="sideLogoBox" class="w-10 h-10 rounded-2xl bg-brand flex items-center justify-center font-extrabold text-sm shadow-sm overflow-hidden shrink-0">
+        ED
+      </div>
+      <div class="min-w-0">
+        <p class="text-sm font-extrabold text-slate-900 truncate">CrewDesk HVAC</p>
+        <p id="sideProjectSub" class="text-[11px] font-medium text-slate-500 truncate">East Dammam Phase II</p>
+      </div>
+    </div>
+
+    <div class="px-4 pb-4 flex-1 space-y-4 overflow-y-auto">
+      <div class="bg-slate-50 border border-slate-200/70 rounded-2xl p-2.5">
+        <label for="roleSelect" class="block px-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">View Mode</label>
+        <select id="roleSelect" style="display:none" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none cursor-pointer">
+          <option value="admin">Admin (Boys + Girls)</option>
+          <option value="boys_sup">Boys Supervisor</option>
+          <option value="girls_sup">Girls Supervisor</option>
+        </select>
+      </div>
+
+      <nav class="space-y-1">
+        <button type="button" data-view="dashboard" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer">Overview Dashboard</button>
+        <button type="button" data-view="daily" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer">Daily Marking</button>
+        <button type="button" data-view="monthly" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer">Monthly Grid (1–31)</button>
+      </nav>
+
+      <div id="sideSectionBox">
+        <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">School Section</p>
+        <div class="space-y-1">
+          <button id="sideTabBoys" type="button" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">
+            <span>Boys School</span>
+            <span id="sideCountBoys" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">0</span>
+          </button>
+          <button id="sideTabGirls" type="button" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">
+            <span>Girls School</span>
+            <span id="sideCountGirls" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <button id="sideSyncBtn" type="button" class="w-full bg-brand-accent hover:opacity-95 text-xs font-semibold py-2.5 px-3.5 rounded-xl transition cursor-pointer text-left shadow-2xs">Cloud Sync (Push / Pull)</button>
+        <button id="sideExportBtn" type="button" class="w-full bg-brand hover:opacity-95 text-xs font-semibold py-2.5 px-3.5 rounded-xl transition cursor-pointer text-left">Export Excel (.xlsx)</button>
+        <button id="sideClientReportBtn" type="button" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-3.5 rounded-xl transition cursor-pointer text-left">Daily Client Report</button>
+        <button id="sideCustomizeBtn" style="display:none" type="button" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold py-2.5 px-3.5 rounded-xl transition cursor-pointer text-left">Layout &amp; Admin Controls</button>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-slate-100 space-y-2">
+      <input id="companyNameInput" type="text" placeholder="Company (e.g. COG)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none" />
+      <input id="foremanNameInput" type="text" placeholder="Supervisor Name" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none" />
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div id="mainShell" class="flex-1 md:pl-64 flex flex-col min-w-0">
+    <!-- Top Header -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="hdrLogoBox" class="md:hidden w-8 h-8 rounded-xl bg-brand flex items-center justify-center font-extrabold text-xs shrink-0 overflow-hidden">ED</div>
+          <div class="min-w-0">
+            <h1 id="pageTitle" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Overview Dashboard</h1>
+            <p id="pageSubtitle" class="text-[11px] text-slate-500 truncate">Girls School · East Dammam Phase II</p>
+          </div>
+          <div id="headerLiveStrip" class="hidden lg:flex items-center gap-2 ml-3">
+            <span id="hdrBoysPill" class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">Boys: 0/0</span>
+            <span id="hdrGirlsPill" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">Girls: 0/0</span>
+          </div>
+        </div>
+
+        <!-- Top-Bar Layout Nav (visible when layout === 'topbar') -->
+        <nav id="topBarNav" class="hidden items-center gap-1 bg-slate-100 p-1 rounded-xl">
+          <button type="button" data-view="dashboard" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Dashboard</button>
+          <button type="button" data-view="daily" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Daily</button>
+          <button type="button" data-view="monthly" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Monthly</button>
+        </nav>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <input id="attendanceDate" type="date" class="bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 rounded-xl px-2.5 py-1.5 focus:outline-none cursor-pointer" />
+          <button id="openAddModalBtn" type="button" class="bg-brand hover:opacity-95 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer">+ Add</button>
+        </div>
+      </div>
+
+      <!-- Mobile Bar -->
+      <div class="md:hidden px-4 pb-3 space-y-2">
+        <div class="flex items-center gap-1.5">
+          <select id="mobRoleSelect" style="display:none" aria-label="Role Mode" class="bg-slate-100 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-bold text-slate-800 flex-1">
+            <option value="admin">Admin (Both)</option>
+            <option value="boys_sup">Boys Sup</option>
+            <option value="girls_sup">Girls Sup</option>
+          </select>
+          <button id="mobSyncBtn" type="button" class="bg-brand-accent text-xs font-bold px-2.5 py-1.5 rounded-xl cursor-pointer">Sync</button>
+          <button id="mobExportBtn" type="button" class="bg-brand text-xs font-bold px-2.5 py-1.5 rounded-xl cursor-pointer">Excel</button>
+          <button id="mobClientReportBtn" type="button" class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl cursor-pointer">Client</button>
+          <button id="mobCustomizeBtn" style="display:none" type="button" class="bg-slate-200 text-slate-800 text-xs font-bold px-2.5 py-1.5 rounded-xl cursor-pointer">UI</button>
+        </div>
+        <div id="mobSectionBox" class="bg-slate-100 p-1 rounded-xl grid grid-cols-2">
+          <button id="mobTabBoys" type="button" class="py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">Boys School</button>
+          <button id="mobTabGirls" type="button" class="py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">Girls School</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+      <!-- Admin Broadcast Banner (Shown to Supervisors & Admin if set) -->
+      <div id="broadcastBanner" class="hidden rounded-2xl border border-blue-200 bg-blue-50 text-blue-950 px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-extrabold uppercase">Notice</span>
+          <p id="broadcastText" class="text-xs sm:text-sm font-semibold"></p>
+        </div>
+      </div>
+
+      <!-- Friday Banner -->
+      <div id="fridayBanner" class="hidden rounded-2xl border border-amber-300 bg-amber-50 text-amber-950 p-4 flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-amber-200 text-amber-900 font-extrabold text-xs shrink-0">FRIDAY OFF</span>
+        <p class="text-xs sm:text-sm font-medium">Fridays are automatically marked <strong>OFF</strong> across all sheets and Excel exports.</p>
+      </div>
+
+      <!-- VIEW 1: OVERVIEW DASHBOARD -->
+      <section id="viewDashboard" class="space-y-5">
+        <!-- Global Admin Search + Rollover Bar -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-2xs flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+          <div class="flex-1">
+            <input id="globalSearchInput" type="text" placeholder="Global Search: Find any worker across Boys & Girls School (tap for 30-day profile)..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
+          </div>
+          <button id="rolloverMonthBtn" type="button" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer shrink-0">
+            Roll Over to Next Month →
+          </button>
+        </div>
+        <div id="globalSearchResults" class="hidden bg-white border border-slate-200 rounded-2xl p-2 divide-y divide-slate-100 max-h-56 overflow-y-auto shadow-sm"></div>
+
+        <!-- Bento KPI Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs">
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Boys School</p>
+            <div class="flex items-baseline justify-between mt-2">
+              <p id="dashBoysSummary" class="text-2xl font-extrabold text-slate-900">0 / 0</p>
+              <span id="dashBoysRate" class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">0%</span>
+            </div>
+            <p id="dashBoysSub" class="text-xs text-slate-500 mt-1">Present / Total</p>
+          </div>
+
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs">
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Girls School</p>
+            <div class="flex items-baseline justify-between mt-2">
+              <p id="dashGirlsSummary" class="text-2xl font-extrabold text-slate-900">0 / 0</p>
+              <span id="dashGirlsRate" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">0%</span>
+            </div>
+            <p id="dashGirlsSub" class="text-xs text-slate-500 mt-1">Present / Total</p>
+          </div>
+
+          <div class="bg-white border border-emerald-200/80 rounded-2xl p-4 shadow-2xs">
+            <p class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Site Present</p>
+            <div class="flex items-baseline justify-between mt-2">
+              <p id="dashCombinedPresent" class="text-2xl font-extrabold text-emerald-700">0</p>
+              <span id="dashCombinedOT" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">0h OT</span>
+            </div>
+            <p id="dashDiscSplit" class="text-xs text-emerald-700/80 mt-1">Elec: 0 · HVAC: 0</p>
+          </div>
+
+          <div class="bg-white border border-rose-200/80 rounded-2xl p-4 shadow-2xs">
+            <p class="text-[11px] font-bold text-rose-800 uppercase tracking-wider">&gt;5 Days Absent</p>
+            <div class="flex items-baseline justify-between mt-2">
+              <p id="dashAlertCount" class="text-2xl font-extrabold text-rose-800">0</p>
+              <span class="text-xs font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">Alerts</span>
+            </div>
+            <p class="text-xs text-rose-700/80 mt-1">Flagged this month</p>
+          </div>
+        </div>
+
+        <!-- Charts Row (hidden in Compact layout) -->
+        <div id="chartsRow" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl p-5 shadow-2xs">
+            <h2 class="text-sm font-bold text-slate-900">7-Day Attendance Trend</h2>
+            <p class="text-xs text-slate-500 mb-3">Present vs Absent (<span id="chartSectionLabel">Girls School</span>)</p>
+            <div class="relative h-64"><canvas id="trendChart"></canvas></div>
+          </div>
+
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-2xs flex flex-col">
+            <h2 class="text-sm font-bold text-slate-900">Today's Split</h2>
+            <p class="text-xs text-slate-500 mb-3">Present, Absent &amp; Pending</p>
+            <div class="relative h-56 flex-1"><canvas id="donutChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Insights & Admin Audit Log -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-2xs">
+            <h2 class="text-sm font-bold text-slate-900 mb-3">Internal: Company vs Rental</h2>
+            <div id="dashSupplierList" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-2xs">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-bold text-slate-900">&gt;5 Days Absent Watchlist</h2>
+              <span id="dashMonthLabel" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600"></span>
+            </div>
+            <div id="dashAlertList" class="space-y-2"></div>
+          </div>
+
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-2xs">
+            <h2 class="text-sm font-bold text-slate-900 mb-3">Recent Change History</h2>
+            <div id="auditLogList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Backup & Utilities -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Roster &amp; Backup Tools</h2>
+            <p class="text-xs text-slate-500">Bulk-import workers or save/restore a JSON backup.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="openBulkModalBtn" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">Bulk Import</button>
+            <button id="backupJsonBtn" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">Backup JSON</button>
+            <label class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+              Restore JSON
+              <input id="restoreJsonInput" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: DAILY MARKING -->
+      <section id="viewDaily" class="hidden space-y-4">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-5">
+              <div><span class="text-xs font-medium text-slate-500">Present</span><p id="statPresent" class="text-xl font-extrabold text-emerald-600">0</p></div>
+              <div><span class="text-xs font-medium text-slate-500">Absent</span><p id="statAbsent" class="text-xl font-extrabold text-rose-700">0</p></div>
+              <div><span class="text-xs font-medium text-slate-500">Pending</span><p id="statUnmarked" class="text-xl font-extrabold text-slate-500">0</p></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="copyYesterdayBtn" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">Copy Yesterday</button>
+              <button id="markAllPresentBtn" type="button" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">Mark All P</button>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-slate-500 mb-1.5">
+              <span id="progressLabel" class="font-medium">0% marked</span>
+              <span id="dateReadable" class="font-medium"></span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+              <div id="barPresent" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+              <div id="barAbsent" class="bg-rose-700 h-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="searchInput" type="text" placeholder="Search name, Iqama, phone, or supplier..." class="bg-white border border-slate-200 flex-1 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none shadow-2xs" />
+          <select id="disciplineFilter" class="bg-white border border-slate-200 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none cursor-pointer sm:w-44 shadow-2xs">
+            <option value="ALL">All (Elec + HVAC)</option>
+            <option value="Electrical">Electrical Only</option>
+            <option value="HVAC">HVAC Only</option>
+          </select>
+          <select id="manpowerFilter" class="bg-white border border-slate-200 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none cursor-pointer sm:w-44 shadow-2xs">
+            <option value="ALL">Company + Rental</option>
+            <option value="Company">Company Only</option>
+            <option value="Rental">Rental Only</option>
+          </select>
+        </div>
+
+        <div id="workerList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- VIEW 3: MONTHLY GRID -->
+      <section id="viewMonthly" class="hidden space-y-3">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div>
+              <h2 id="monthlyTitle" class="text-sm font-bold text-slate-900">Monthly Attendance Sheet</h2>
+              <p class="text-xs text-slate-500">Click any cell (except Fridays) to cycle P → X → Clear.</p>
+            </div>
+            <button id="printSheetBtn" type="button" class="bg-brand text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Print / PDF</button>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-semibold text-slate-700">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-emerald-600 inline-block"></span> P</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-rose-800 inline-block"></span> X</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-amber-300 inline-block"></span> OFF</span>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl overflow-x-auto shadow-2xs">
+          <table id="monthlyTable" class="w-full text-xs border-collapse"></table>
+        </div>
+      </section>
+
+      <!-- Hidden Printable Daily Client PDF Area -->
+      <section id="dailyClientPrintArea" class="hidden bg-white p-8 rounded-2xl border border-slate-200 space-y-5"></section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-3 h-16 shadow-lg">
+    <button type="button" data-view="dashboard" class="nav-btn flex flex-col items-center justify-center text-xs font-semibold cursor-pointer">Dashboard</button>
+    <button type="button" data-view="daily" class="nav-btn flex flex-col items-center justify-center text-xs font-semibold cursor-pointer">Daily Mark</button>
+    <button type="button" data-view="monthly" class="nav-btn flex flex-col items-center justify-center text-xs font-semibold cursor-pointer">Monthly Grid</button>
+  </nav>
+
+  <!-- Layout, Branding & Remote Supervisor Controls Modal -->
+  <div id="customizeModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-base font-bold text-slate-900">Layout, Branding &amp; Supervisor Controls</h2>
+        <button id="closeCustomizeBtn" type="button" class="text-slate-500 text-sm font-semibold px-2 py-1 cursor-pointer">Close</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="layoutSelect" class="block text-xs font-semibold text-slate-600 mb-1">Dashboard Layout</label>
+          <select id="layoutSelect" class="bg-slate-50 border border-slate-300 w-full px-3 py-2 text-xs font-bold rounded-xl">
+            <option value="bento">Bento Sidebar + Charts</option>
+            <option value="topbar">Full-Width Top Bar</option>
+            <option value="compact">Compact Ops (No Charts)</option>
+          </select>
+        </div>
+        <div>
+          <label for="accentSelect" class="block text-xs font-semibold text-slate-600 mb-1">Theme Accent</label>
+          <select id="accentSelect" class="bg-slate-50 border border-slate-300 w-full px-3 py-2 text-xs font-bold rounded-xl">
+            <option value="blue">Slate &amp; Royal Blue</option>
+            <option value="emerald">Emerald Operations</option>
+            <option value="indigo">Royal Indigo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 border-t border-slate-100 pt-3">
+        <p class="text-xs font-bold text-slate-800">Client Report Branding</p>
+        <div>
+          <label for="projectTitleInput" class="block text-[11px] font-medium text-slate-500 mb-1">Project Name (Shown on Excel, PDF &amp; Client Report)</label>
+          <input id="projectTitleInput" type="text" class="bg-slate-50 border border-slate-300 w-full px-3 py-2 text-xs rounded-xl" />
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <label class="bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+            Upload Company Logo
+            <input id="logoUploadInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="clearLogoBtn" type="button" class="text-xs text-rose-600 font-semibold cursor-pointer">Remove Logo</button>
+        </div>
+      </div>
+
+      <div id="adminRemoteBox" class="space-y-2.5 border-t border-slate-100 pt-3">
+        <p class="text-xs font-bold text-slate-800">Remote Controls for Supervisor Apps (Syncs via Cloud)</p>
+        <div>
+          <label for="broadcastInput" class="block text-[11px] font-medium text-slate-500 mb-1">Broadcast Notice to Supervisors (leave empty to hide)</label>
+          <input id="broadcastInput" type="text" placeholder="e.g. Gate inspection tomorrow at 6:30 AM" class="bg-slate-50 border border-slate-300 w-full px-3 py-2 text-xs rounded-xl" />
+        </div>
+        <div class="flex flex-wrap gap-4 text-xs font-medium text-slate-700 pt-1">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="cfgLockPast" type="checkbox" /> Lock Past Dates (Today Only)</label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="cfgAllowAdd" type="checkbox" checked /> Allow Supervisors to Add Workers</label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="cfgAllowOT" type="checkbox" checked /> Allow OT Button</label>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="saveCustomizeBtn" type="button" class="bg-brand-accent px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Client Sharing Modal (WhatsApp + Daily Excel + Daily PDF) -->
+  <div id="clientReportModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900">Daily Client &amp; Internal Report</h2>
+        <button id="closeClientReportBtn" type="button" class="text-slate-500 text-sm font-semibold px-2 py-1 cursor-pointer">Close</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+        <button id="waModeClientBtn" type="button" class="py-1.5 rounded-lg text-[11px] font-bold cursor-pointer bg-white text-blue-700 shadow-2xs">Client (Section)</button>
+        <button id="waModeCombinedClientBtn" style="display:none" type="button" class="py-1.5 rounded-lg text-[11px] font-bold cursor-pointer text-slate-600">Client (B+G)</button>
+        <button id="waModeInternalBtn" style="display:none" type="button" class="py-1.5 rounded-lg text-[11px] font-bold cursor-pointer text-slate-600">Internal (Admin)</button>
+      </div>
+
+      <div id="whatsappWarning" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 font-medium"></div>
+      <textarea id="whatsappPreview" rows="10" readonly class="bg-slate-50 border border-slate-300 w-full p-3 text-xs rounded-xl font-mono text-slate-800 focus:outline-none"></textarea>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button id="copyWhatsAppBtn" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-2 px-3 rounded-xl text-xs font-semibold cursor-pointer">Copy Text</button>
+        <a id="openWhatsAppLink" href="#" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-3 rounded-xl text-xs font-bold text-center">WhatsApp</a>
+        <button id="dailyClientExcelBtn" type="button" class="bg-blue-600 hover:bg-blue-700 text-white py-2 px-3 rounded-xl text-xs font-bold cursor-pointer">Daily Excel</button>
+        <button id="dailyClientPdfBtn" type="button" class="bg-slate-900 hover:bg-slate-800 text-white py-2 px-3 rounded-xl text-xs font-bold cursor-pointer">Daily PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Monthly Excel Modal (With Both Final 4-Sheet & Merged Exports + Table Customization) -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900">Export Monthly Excel (.xlsx)</h2>
+        <button id="closeExportModalBtn" type="button" class="text-slate-500 text-sm font-semibold px-2 py-1 cursor-pointer">Close</button>
+      </div>
+      <p class="text-xs text-slate-600">Period: <strong id="exportMonthLabel"></strong></p>
+
+      <!-- Excel Table Customization -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Excel Table Customization</p>
+        <div class="flex flex-wrap gap-3 text-xs font-medium text-slate-700">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="colIncludeSupplier" type="checkbox" checked /> Company/Supplier</label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="colIncludePhone" type="checkbox" /> Phone</label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="colIncludeOT" type="checkbox" checked /> Total OT</label>
+        </div>
+        <div class="flex items-center gap-3 pt-1">
+          <label for="excelHeaderColor" class="text-xs text-slate-600 font-medium">Header Style:</label>
+          <select id="excelHeaderColor" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold">
+            <option value="FFE2E8F0">Classic Slate</option>
+            <option value="FFDBEAFE">Corporate Blue</option>
+            <option value="FFD1FAE5">Emerald Green</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Two Final Manager/Client Exports + Quick Section Exports -->
+      <div class="space-y-2.5">
+        <button id="exportFinal1Btn" style="display:none" type="button" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-xl text-left cursor-pointer">
+          <div class="text-xs sm:text-sm font-bold">Final File 1: 4-Sheet Departmental (.xlsx)</div>
+          <div class="text-[11px] text-blue-100">Boys (Elec) · Girls (Elec) · Boys (HVAC) · Girls (HVAC)</div>
+        </button>
+
+        <button id="exportFinal2Btn" style="display:none" type="button" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-3 px-4 rounded-xl text-left cursor-pointer">
+          <div class="text-xs sm:text-sm font-bold">Final File 2: Merged Client &amp; Rental Suppliers (.xlsx)</div>
+          <div class="text-[11px] text-slate-300">All Elec (B+G) · All HVAC (B+G) · All Rental · Each Supplier Sheet</div>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="exportBoysBtn" style="display:none" type="button" class="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 py-2.5 px-3 rounded-xl text-xs font-bold cursor-pointer">Boys Only (.xlsx)</button>
+          <button id="exportGirlsBtn" type="button" class="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 py-2.5 px-3 rounded-xl text-xs font-bold cursor-pointer">Girls Only (.xlsx)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Worker Profile Drawer -->
+  <div id="profileDrawer" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex justify-end">
+    <div class="bg-white w-full max-w-md h-full p-5 shadow-2xl overflow-y-auto flex flex-col justify-between">
+      <div class="space-y-4">
+        <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+          <div>
+            <p id="drawerSectionTag" class="text-[11px] font-bold uppercase tracking-wider text-blue-600"></p>
+            <h2 id="drawerName" class="text-lg font-extrabold text-slate-900"></h2>
+            <p id="drawerMeta" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <button id="closeDrawerBtn" type="button" class="text-slate-500 hover:text-slate-900 text-sm font-bold px-2 py-1 cursor-pointer">Close</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="bg-emerald-50 rounded-xl p-3"><p class="text-[11px] text-emerald-700 font-semibold">Present</p><p id="drawerP" class="text-xl font-extrabold text-emerald-700">0</p></div>
+          <div class="bg-rose-50 rounded-xl p-3"><p class="text-[11px] text-rose-700 font-semibold">Absent</p><p id="drawerX" class="text-xl font-extrabold text-rose-700">0</p></div>
+          <div class="bg-amber-50 rounded-xl p-3"><p class="text-[11px] text-amber-800 font-semibold">OT Hours</p><p id="drawerOT" class="text-xl font-extrabold text-amber-800">0h</p></div>
+        </div>
+        <div>
+          <p class="text-xs font-bold text-slate-800 mb-2">Monthly Calendar</p>
+          <div id="drawerCalendar" class="grid grid-cols-7 gap-1.5 text-center text-xs"></div>
+        </div>
+      </div>
+      <div class="pt-4 border-t border-slate-100 flex gap-2">
+        <button id="drawerEditBtn" type="button" class="flex-1 bg-slate-900 text-white py-2.5 rounded-xl text-xs font-bold cursor-pointer">Edit Worker</button>
+        <button id="drawerTransferBtn" type="button" class="flex-1 bg-slate-100 text-slate-800 py-2.5 rounded-xl text-xs font-bold cursor-pointer">Transfer School</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Worker Modal -->
+  <div id="addModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="workerModalTitle" class="text-base font-bold text-slate-900">Add Worker</h2>
+        <button id="closeAddModalBtn" type="button" class="text-slate-500 hover:text-slate-800 text-sm font-semibold px-2 py-1 cursor-pointer">Close</button>
+      </div>
+      <form id="addWorkerForm" class="space-y-3">
+        <input id="editWorkerId" type="hidden" value="" />
+        <div>
+          <label for="workerName" class="block text-xs font-medium text-slate-600 mb-1">Employee Name *</label>
+          <input id="workerName" type="text" required class="bg-slate-50 border border-slate-300 w-full px-3 py-2 text-sm rounded-xl focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label for="workerIqama" class="block text-xs font-medium text-slate-600 mb-1">Iqama / ID No. *</label><input id="workerIqama" type="text" required class="bg-slate-50 border border-slate-300 w-full px-3 py-2 text-sm rounded-xl focus:outline-none" /></div>
+          <div><label for="workerPhone" class="block text-xs font-medium text-slate-600 mb-1">Phone (Internal Only)</label><input id="workerPhone" type="tel" class="bg-slate-50 border border-slate-300 w-full px-3 py-2 text-sm rounded-xl focus:outline-none" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="workerDiscipline" class="block text-xs font-medium text-slate-600 mb-1">Department *</label>
+            <select id="workerDiscipline" class="bg-slate-50 border border-slate-300 w-full px-3 py-2 text-sm rounded-xl"><option value="Electrical">Electrical</option><option value="HVAC">HVAC</option></select>
+          </div>
+          <div>
+            <label for="workerTrade" class="block text-xs font-medium text-slate-600 mb-1">Position / Trade *</label>
+            <select id="workerTrade" class="bg-slate-50 border border-slate-300 w-full px-3 py-2 text-sm rounded-xl">
+              <option value="Electrician">Electrician</option>
+              <option value="Helper">Helper</option>
+              <option value="Duct Fitter">Duct Fitter</option>
+              <option value="Duct Fabricator">Duct Fabricator</option>
+              <option value="Foreman">Foreman</option>
+              <option value="Pipe Fitter">Pipe Fitter</option>
+              <option value="Welding Foreman">Welding Foreman</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="workerManpowerType" class="block text-xs font-medium text-slate-600 mb-1">Manpower Type *</label>
+            <select id="workerManpowerType" class="bg-slate-50 border border-slate-300 w-full px-3 py-2 text-sm rounded-xl"><option value="Company">Company (Direct)</option><option value="Rental">Rental (Supplier)</option></select>
+          </div>
+          <div>
+            <label for="workerSupplierSelect" class="block text-xs font-medium text-slate-600 mb-1">Supplier Code *</label>
+            <select id="workerSupplierSelect" class="bg-slate-50 border border-slate-300 w-full px-3 py-2 text-sm rounded-xl">
+              <option value="RANA">RANA</option>
+              <option value="GOLDEN">GOLDEN</option>
+              <option value="CUSTOM">Custom (Other)</option>
+            </select>
+            <input id="workerSupplierCustom" type="text" placeholder="Enter custom code (e.g. COG)" class="hidden mt-2 bg-slate-50 border border-slate-300 w-full px-3 py-2 text-sm rounded-xl focus:outline-none" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancelAddModalBtn" type="button" class="bg-slate-100 border border-slate-200 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 cursor-pointer">Cancel</button>
+          <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">Save Worker</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bulk Import Modal -->
+  <div id="bulkModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between"><h2 class="text-base font-bold text-slate-900">Bulk Import (<span id="bulkSectionLabel">Girls School</span>)</h2><button id="closeBulkModalBtn" type="button" class="text-slate-500 text-sm font-semibold px-2 py-1 cursor-pointer">Close</button></div>
+      <p class="text-xs text-slate-500">One per line: <code>Name, Iqama, Discipline(Electrical/HVAC), Trade, Type(Company/Rental), Code, Phone</code></p>
+      <textarea id="bulkInput" rows="6" class="bg-slate-50 border border-slate-300 w-full p-3 text-xs rounded-xl font-mono"></textarea>
+      <div class="flex justify-end gap-2"><button id="cancelBulkModalBtn" type="button" class="bg-slate-100 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Cancel</button><button id="saveBulkBtn" type="button" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">Import</button></div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Modal -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between"><h2 class="text-base font-bold text-slate-900">Live Cloud Sync (Google Sheets)</h2><button id="closeSyncModalBtn" type="button" class="text-slate-500 text-sm font-semibold px-2 py-1 cursor-pointer">Close</button></div>
+      <div><label for="cloudUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL</label><input id="cloudUrlInput" type="url" class="bg-slate-50 border border-slate-300 w-full px-3 py-2 text-xs rounded-xl" /></div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="pushCloudBtn" type="button" class="bg-blue-600 hover:bg-blue-700 text-white py-2.5 px-3 rounded-xl text-xs font-bold cursor-pointer">Push to Cloud</button>
+        <button id="pullCloudBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-3 rounded-xl text-xs font-bold cursor-pointer">Pull Live Data</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-4 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY = 'crewdesk_hvac_unified_v15';
+
+    function getTodayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function isFriday(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d).getDay() === 5;
+    }
+
+    function getMonthMeta(dateStr) {
+      const [y, m] = dateStr.split('-').map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const monthName = new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'long' }).toUpperCase();
+      return { year: y, month: m, daysInMonth, monthName };
+    }
+
+    function formatReadableDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    const defaultGirls = [
+  {
+    "id": "g1",
+    "name": "ARIFUL ISLAM",
+    "iqama": "2623153471",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "g2",
+    "name": "MD HABIB ULLAH",
+    "iqama": "2627251883",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "g3",
+    "name": "Borhan Uddin",
+    "iqama": "2515114466",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "g4",
+    "name": "Md Jahir Ali",
+    "iqama": "2554857660",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN",
+    "transferredFrom": "boys"
+  },
+  {
+    "id": "g5",
+    "status": "Vacation",
+    "name": "Md Shiful Islam",
+    "iqama": "2640589665",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g6",
+    "name": "Md Mamun",
+    "iqama": "2625706359",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "g7",
+    "name": "Kausar Alam",
+    "iqama": "2579931193",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "g8",
+    "name": "Siddiq Mia",
+    "iqama": "2601275387",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "g9",
+    "status": "Inactive",
+    "name": "Md Sumon",
+    "iqama": "2620911764",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g10",
+    "name": "Md Abul Hayat",
+    "iqama": "2514737077",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "g11",
+    "name": "Chira Matabbar",
+    "iqama": "2511312411",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "g12",
+    "status": "Inactive",
+    "name": "Mahmudul Islam",
+    "iqama": "2570136420",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g13",
+    "name": "Kollol Matubber",
+    "iqama": "2597530258",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "g14",
+    "name": "Billal Hossain",
+    "iqama": "2514275029",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "g15",
+    "name": "Shahin Bhuyan",
+    "iqama": "2616090581",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "g16",
+    "name": "Mijanur Rahaman",
+    "iqama": "2612300794",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "g17",
+    "name": "RAMJAN AHAMED",
+    "iqama": "2597559505",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "g18",
+    "name": "MD JIHAD",
+    "iqama": "2618369066",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "g19",
+    "name": "HRIDOY SUTRODHAR",
+    "iqama": "2614303937",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "g20",
+    "name": "Md Ahad Sordar",
+    "iqama": "2614259212",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "g21",
+    "status": "Inactive",
+    "name": "MD MONIR HOSSAIN",
+    "iqama": "2593387240",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g22",
+    "name": "ZAZ MIAH",
+    "iqama": "2610182442",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g23",
+    "name": "MD YAMIN HOSSAIN",
+    "iqama": "2629733193",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g24",
+    "name": "DILDER MD JAYNAL",
+    "iqama": "2614807705",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g25",
+    "name": "RAJU SELIM",
+    "iqama": "2603744844",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g26",
+    "name": "ANIS HOSSAIN",
+    "iqama": "2583406695",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g27",
+    "name": "ADIL AHMED",
+    "iqama": "2612150195",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g28",
+    "name": "MOHAMMAD HAROON",
+    "iqama": "26420217330",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g29",
+    "name": "TANVIR HOSSAIN",
+    "iqama": "2644000495",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g30",
+    "name": "JEWEL SAHMED",
+    "iqama": "2579364205",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g31",
+    "name": "MD ABUL BASAR",
+    "iqama": "2607069248",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g32",
+    "name": "HUMAYUN KABIR",
+    "iqama": "2515109425",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g33",
+    "name": "Shuvo Hossain",
+    "iqama": "2522252515",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g34",
+    "name": "Atikur Rehman",
+    "iqama": "2525506737",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g35",
+    "name": "MD Rakib Sikder",
+    "iqama": "2591393380",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g36",
+    "name": "MD Aktar Hossen",
+    "iqama": "2597975321",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g37",
+    "name": "MD Kajol Shakh",
+    "iqama": "2643418508",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g38",
+    "name": "MD Riaz",
+    "iqama": "2589012948",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g39",
+    "name": "Emon Sarkar",
+    "iqama": "2598755565",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g40",
+    "name": "Ramjan Chaudhari",
+    "iqama": "2601219229",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g41",
+    "name": "Rana Saha",
+    "iqama": "2599836307",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g42",
+    "name": "MD Hasanain",
+    "iqama": "2599836307",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "g43",
+    "name": "Liton Khan",
+    "iqama": "2621665070",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "h1",
+    "name": "Nur ALAM",
+    "iqama": "2635676899",
+    "phone": "",
+    "discipline": "HVAC",
+    "trade": "Duct Fitter",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "h2",
+    "name": "MAIN UDDIN",
+    "iqama": "2612869160",
+    "phone": "",
+    "discipline": "HVAC",
+    "trade": "Duct Fitter",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "h3",
+    "name": "MD FOYSAL AHM",
+    "iqama": "2623150584",
+    "phone": "",
+    "discipline": "HVAC",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "h4",
+    "name": "Md Anowar Hossain",
+    "iqama": "2612829602",
+    "phone": "",
+    "discipline": "HVAC",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "h5",
+    "name": "Md Rakib",
+    "iqama": "2631721210",
+    "phone": "",
+    "discipline": "HVAC",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "h6",
+    "name": "Rasel Ali",
+    "iqama": "2597904057",
+    "phone": "",
+    "discipline": "HVAC",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "h7",
+    "name": "Abdul Hannan",
+    "iqama": "2613065081",
+    "phone": "",
+    "discipline": "HVAC",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "h9",
+    "name": "ALAMIN KAZI",
+    "iqama": "2611042850",
+    "phone": "",
+    "discipline": "HVAC",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "h10",
+    "name": "MD RAFIQ SHEIKH",
+    "iqama": "2532668031",
+    "phone": "",
+    "discipline": "HVAC",
+    "trade": "Duct Fitter",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "h11",
+    "name": "ASIB SHEEIKH",
+    "iqama": "2567553215",
+    "phone": "",
+    "discipline": "HVAC",
+    "trade": "Duct Fitter",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "h12",
+    "name": "MOHAN FAKER",
+    "iqama": "2625384769",
+    "phone": "",
+    "discipline": "HVAC",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  }
+];
+
+    const defaultState = {
+      role: 'girls_sup',
+      disciplineScope: 'HVAC',
+      layout: 'topbar',
+      accent: 'blue',
+      projectTitle: 'SAUDI ARAMCO - EAST DAMMAM PUBLIC SCHOOL PHASE II PROJECT',
+      logoDataUrl: '',
+      remoteConfig: { lockPastDates: false, allowAddWorker: true, allowOT: true, broadcastMsg: '' },
+      activeView: 'daily',
+      activeSection: 'girls',
+      selectedDate: getTodayISO(),
+      companyName: 'COG',
+      foremanName: 'M. Naushad',
+      cloudSyncUrl: 'https://script.google.com/macros/s/AKfycbwWVDwE-SNLYoBFAVugWDxSZIFF0FAzmXItD9S8wPvpfsOU7SGcEWc8s_6HHyzsZz5Y1Q/exec',
+      workers: {
+        boys: [
+  {
+    "id": "b1",
+    "name": "MOHUBUL KAZI",
+    "iqama": "2638881660",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "b2",
+    "name": "ALI AZGAR",
+    "iqama": "2619094397",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "b3",
+    "name": "MD RIFAT HAWLADER",
+    "iqama": "2600889527",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "b4",
+    "name": "Hannan Madbar",
+    "iqama": "2621217781",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "b5",
+    "name": "Abdul Mannan sikdar",
+    "iqama": "2572757983",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "b6",
+    "name": "Jamal",
+    "iqama": "2144039472",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "b7",
+    "name": "Salaman Mollik",
+    "iqama": "2609875568",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "b8",
+    "name": "Julhas Sheikh",
+    "iqama": "2584015891",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "b9",
+    "name": "Basedur Rahaman",
+    "iqama": "2603385655",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "b10",
+    "name": "ROBIUL ISLAM",
+    "iqama": "2600889154",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "b11",
+    "name": "SALIM MIAH",
+    "iqama": "2637310216",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "b12",
+    "name": "MD RIAJUL Molla",
+    "iqama": "2622822514",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "b13",
+    "name": "Salim Ahamed",
+    "iqama": "2611358363",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN"
+  },
+  {
+    "id": "b14",
+    "name": "ISLAM MOLLA",
+    "iqama": "2611472602",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "b15",
+    "name": "MUNNA SHEIKH",
+    "iqama": "2612659397",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "b16",
+    "name": "RANA MD MASUD",
+    "iqama": "2447787140",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "b17",
+    "name": "MD SALEM SIKDER",
+    "iqama": "2521772133",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "b18",
+    "name": "MD UZZAL MIA",
+    "iqama": "2521785077",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "b19",
+    "name": "MD Razu Mia",
+    "iqama": "2588657219",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "b20",
+    "name": "Minhazul Islam",
+    "iqama": "2597556907",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "b21",
+    "name": "MD Robiul",
+    "iqama": "2517074866",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "b22",
+    "name": "MD Babul",
+    "iqama": "0262727947",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "b23",
+    "name": "MD Jahiqul Islam",
+    "iqama": "2472643960",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "b24",
+    "name": "MD Hakim Mia",
+    "iqama": "2621587837",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "b25",
+    "name": "MD Mahiuddin",
+    "iqama": "2626785998",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Helper",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "b26",
+    "name": "MD MONIR",
+    "iqama": "2593387240",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "RANA"
+  },
+  {
+    "id": "b27",
+    "name": "Md Jahir Ali",
+    "iqama": "2554857660",
+    "phone": "",
+    "discipline": "Electrical",
+    "trade": "Electrician",
+    "manpowerType": "Rental",
+    "supplier": "GOLDEN",
+    "status": "Transferred",
+    "transferredTo": "girls"
+  }
+],
+        girls: defaultGirls
+      },
+      attendance: { boys: {}, girls: {} },
+      otHours: { boys: {}, girls: {} },
+      auditLog: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          role: defaultState.role,
+          disciplineScope: defaultState.disciplineScope,
+          activeSection: defaultState.activeSection,
+          remoteConfig: { ...defaultState.remoteConfig, ...(parsed.remoteConfig || {}) },
+          workers: { ...defaultState.workers, ...(parsed.workers || {}) },
+          attendance: { ...defaultState.attendance, ...(parsed.attendance || {}) },
+          otHours: { ...defaultState.otHours, ...(parsed.otHours || {}) },
+          auditLog: parsed.auditLog || []
+        };
+      } catch (e) { return structuredClone(defaultState); }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let state = loadState();
+    let searchQuery = '';
+    let selectedDiscipline = 'ALL';
+    let selectedManpower = 'ALL';
+    let waReportMode = 'client';
+    let drawerTarget = null;
+    let trendChartInstance = null;
+    let donutChartInstance = null;
+
+    function setSupplierInputs(val) {
+      const sel = document.getElementById('workerSupplierSelect');
+      const cust = document.getElementById('workerSupplierCustom');
+      if (val === 'RANA' || val === 'GOLDEN') {
+        sel.value = val; cust.classList.add('hidden'); cust.value = '';
+      } else {
+        sel.value = 'CUSTOM'; cust.classList.remove('hidden'); cust.value = val || '';
+      }
+    }
+    function getSupplierValue() {
+      const sel = document.getElementById('workerSupplierSelect').value;
+      return sel === 'CUSTOM' ? (document.getElementById('workerSupplierCustom').value.trim() || 'COG') : sel;
+    }
+    function setTradeInput(val) {
+      const sel = document.getElementById('workerTrade');
+      const exists = Array.from(sel.options).some(o => o.value.toLowerCase() === String(val || '').toLowerCase());
+      if (exists) {
+        sel.value = Array.from(sel.options).find(o => o.value.toLowerCase() === String(val).toLowerCase()).value;
+      } else if (val) {
+        const opt = document.createElement('option'); opt.value = val; opt.textContent = val; sel.appendChild(opt); sel.value = val;
+      }
+    }
+    let lastLocalEditAt = 0;
+    let hasPendingLocalSync = false;
+    let supAutoPushTimer = null;
+
+    function scheduleSupervisorAutoPush(sec) {
+      lastLocalEditAt = Date.now();
+      hasPendingLocalSync = true;
+      if (state.role === 'admin') { autoSyncAdminSection(sec); hasPendingLocalSync = false; return; }
+      if (!state.cloudSyncUrl) return;
+      if (supAutoPushTimer) clearTimeout(supAutoPushTimer);
+      supAutoPushTimer = setTimeout(async () => {
+        try {
+          await pushToCloud(true);
+          hasPendingLocalSync = false;
+        } catch (e) {}
+      }, 2500);
+    }
+
+    function autoSyncAdminSection(sec) {
+      if (state.role !== 'admin' || !state.cloudSyncUrl) return;
+      const payload = {
+        workers: state.workers[sec], attendance: state.attendance[sec], otHours: state.otHours[sec],
+        remoteConfig: state.remoteConfig, projectTitle: state.projectTitle
+      };
+      fetch(state.cloudSyncUrl, {
+        method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ section: sec, payload })
+      }).catch(() => {});
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function logAudit(msg) {
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.auditLog.unshift({ time, msg });
+      if (state.auditLog.length > 30) state.auditLog.length = 30;
+    }
+
+    function getWorkerMonthStats(section, workerId, dateStr) {
+      const { year, month, daysInMonth } = getMonthMeta(dateStr);
+      let present = 0, absent = 0, ot = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        ot += Number(state.otHours[section]?.[iso]?.[workerId] || 0);
+        if (isFriday(iso)) continue;
+        const val = state.attendance[section]?.[iso]?.[workerId];
+        if (val === 'P') present++;
+        else if (val === 'X') absent++;
+      }
+      return { present, absent, ot };
+    }
+
+    function getDayCounts(section, dateStr) {
+      const workers = (state.workers[section] || []).filter(w => !w.status || w.status === 'Active');
+      const friday = isFriday(dateStr);
+      const dayRec = state.attendance[section]?.[dateStr] || {};
+      const otRec = state.otHours[section]?.[dateStr] || {};
+      let present = 0, absent = 0, unmarked = 0, totalOT = 0, elecP = 0, hvacP = 0;
+      if (!friday) {
+        workers.forEach(w => {
+          if (dayRec[w.id] === 'P') {
+            present++;
+            if ((w.discipline || 'Electrical') === 'HVAC') hvacP++; else elecP++;
+          } else if (dayRec[w.id] === 'X') absent++;
+          else unmarked++;
+          totalOT += Number(otRec[w.id] || 0);
+        });
+      }
+      return { total: workers.length, present, absent, unmarked, totalOT, elecP, hvacP, friday };
+    }
+
+    function canEditDate(dateStr) {
+      if (state.role === 'admin') return true;
+      if (state.remoteConfig?.lockPastDates && dateStr !== getTodayISO()) {
+        showToast('Admin locked past dates — you can only mark today');
+        return false;
+      }
+      return true;
+    }
+
+    function markAttendance(section, dateStr, workerId, status) {
+      if (isFriday(dateStr) || !canEditDate(dateStr)) return;
+      if (!state.attendance[section][dateStr]) state.attendance[section][dateStr] = {};
+      const curr = state.attendance[section][dateStr][workerId];
+      const w = state.workers[section].find(x => x.id === workerId);
+      if (w && w.status === 'Transferred') { showToast('Worker transferred to other school — mark there'); return; }
+      if (curr === status) { delete state.attendance[section][dateStr][workerId]; logAudit(`${w ? w.name : workerId} cleared (${dateStr})`); }
+      else { state.attendance[section][dateStr][workerId] = status; logAudit(`${w ? w.name : workerId} marked ${status} (${dateStr})`); }
+      saveState(); render(); scheduleSupervisorAutoPush(section);
+    }
+
+    function toggleOT(section, dateStr, workerId) {
+      if (isFriday(dateStr) || !canEditDate(dateStr)) return;
+      if (!state.otHours[section][dateStr]) state.otHours[section][dateStr] = {};
+      const curr = Number(state.otHours[section][dateStr][workerId] || 0);
+      const next = curr === 0 ? 2 : curr === 2 ? 4 : 0;
+      if (next === 0) delete state.otHours[section][dateStr][workerId];
+      else state.otHours[section][dateStr][workerId] = next;
+      saveState(); render(); scheduleSupervisorAutoPush(section);
+    }
+
+    function transferWorker(fromSec, workerId) {
+      const toSec = fromSec === 'boys' ? 'girls' : 'boys';
+      const idx = state.workers[fromSec].findIndex(w => w.id === workerId);
+      if (idx === -1) return;
+      const [worker] = state.workers[fromSec].splice(idx, 1);
+      state.workers[toSec].push(worker);
+      logAudit(`Moved ${worker.name} to ${toSec === 'boys' ? 'Boys' : 'Girls'} School`);
+      saveState(); autoSyncAdminSection(fromSec); autoSyncAdminSection(toSec); render(); showToast(`Moved ${worker.name} to ${toSec === 'boys' ? 'Boys' : 'Girls'} School`);
+    }
+
+    function openProfileDrawer(sec, workerId) {
+      const w = state.workers[sec].find(x => x.id === workerId);
+      if (!w) return;
+      drawerTarget = { sec, workerId };
+      const { year, month, daysInMonth, monthName } = getMonthMeta(state.selectedDate);
+      const stats = getWorkerMonthStats(sec, workerId, state.selectedDate);
+      document.getElementById('drawerSectionTag').textContent = `${sec === 'boys' ? 'Boys School' : 'Girls School'} · ${monthName} ${year}`;
+      document.getElementById('drawerName').textContent = w.name;
+      document.getElementById('drawerMeta').textContent = `${w.discipline || 'Electrical'} (${w.trade}) · ${w.manpowerType || 'Company'} (${w.supplier}) · Iqama ${w.iqama}`;
+      document.getElementById('drawerP').textContent = stats.present;
+      document.getElementById('drawerX').textContent = stats.absent;
+      document.getElementById('drawerOT').textContent = `${stats.ot}h`;
+      let calHtml = '';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const fri = isFriday(iso);
+        const val = fri ? 'OFF' : (state.attendance[sec]?.[iso]?.[workerId] || '');
+        let cls = 'bg-slate-100 text-slate-600';
+        if (val === 'P') cls = 'bg-emerald-600 text-white font-bold';
+        else if (val === 'X') cls = 'bg-rose-700 text-white font-bold';
+        else if (val === 'OFF') cls = 'bg-amber-100 text-amber-800 font-bold';
+        calHtml += `<div class="rounded-lg py-1.5 ${cls}"><div class="text-[10px] opacity-80">${d}</div><div>${val || '·'}</div></div>`;
+      }
+      document.getElementById('drawerCalendar').innerHTML = calHtml;
+      document.getElementById('profileDrawer').classList.remove('hidden');
+    }
+
+    function render() {
+      document.body.setAttribute('data-accent', state.accent || 'blue');
+      const isTopBar = state.layout === 'topbar';
+      document.getElementById('desktopSidebar').classList.toggle('md:flex', !isTopBar);
+      document.getElementById('mainShell').classList.toggle('md:pl-64', !isTopBar);
+      document.getElementById('topBarNav').classList.toggle('md:flex', isTopBar);
+      document.getElementById('chartsRow').classList.toggle('hidden', state.layout === 'compact');
+
+      // Logo rendering
+      const logoHtml = state.logoDataUrl ? `<img src="${state.logoDataUrl}" alt="Logo" class="w-full h-full object-cover" />` : 'ED';
+      document.getElementById('sideLogoBox').innerHTML = logoHtml;
+      document.getElementById('hdrLogoBox').innerHTML = logoHtml;
+      document.getElementById('sideProjectSub').textContent = state.projectTitle;
+
+      // Role & Discipline locks
+      if (state.role === 'boys_sup') state.activeSection = 'boys';
+      else if (state.role === 'girls_sup') state.activeSection = 'girls';
+      const isAdmin = state.role === 'admin';
+      document.getElementById('sideSectionBox').classList.toggle('hidden', !isAdmin);
+      document.getElementById('mobSectionBox').classList.toggle('hidden', !isAdmin);
+      document.getElementById('headerLiveStrip').classList.toggle('hidden', !isAdmin);
+      document.getElementById('rolloverMonthBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminRemoteBox').classList.toggle('hidden', !isAdmin);
+
+      if (state.disciplineScope && state.disciplineScope !== 'ALL') {
+        selectedDiscipline = state.disciplineScope;
+        const df = document.getElementById('disciplineFilter');
+        if (df) { df.value = state.disciplineScope; df.disabled = true; }
+        const wd = document.getElementById('workerDiscipline');
+        if (wd) { wd.value = state.disciplineScope; wd.disabled = true; }
+      }
+
+      if (!isAdmin && state.remoteConfig?.allowAddWorker === false) {
+        document.getElementById('openAddModalBtn').classList.add('hidden');
+      } else {
+        document.getElementById('openAddModalBtn').classList.remove('hidden');
+      }
+
+      const bMsg = state.remoteConfig?.broadcastMsg?.trim();
+      document.getElementById('broadcastBanner').classList.toggle('hidden', !bMsg);
+      document.getElementById('broadcastText').textContent = bMsg || '';
+
+      document.getElementById('roleSelect').value = state.role;
+      document.getElementById('mobRoleSelect').value = state.role;
+      document.getElementById('attendanceDate').value = state.selectedDate;
+      document.getElementById('foremanNameInput').value = state.foremanName || '';
+      document.getElementById('companyNameInput').value = state.companyName || '';
+
+      const sec = state.activeSection;
+      const viewNames = { dashboard: 'Overview Dashboard', daily: 'Daily Marking', monthly: 'Monthly Grid (1–31)' };
+      document.getElementById('pageTitle').textContent = viewNames[state.activeView] || 'Dashboard';
+      document.getElementById('pageSubtitle').textContent = `${sec === 'boys' ? 'Boys School' : 'Girls School'} · ${formatReadableDate(state.selectedDate)}`;
+
+      document.getElementById('sideCountBoys').textContent = state.workers.boys.length;
+      document.getElementById('sideCountGirls').textContent = state.workers.girls.length;
+      document.getElementById('fridayBanner').classList.toggle('hidden', !isFriday(state.selectedDate));
+
+      document.getElementById('sideTabBoys').className = `w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${sec === 'boys' ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50'}`;
+      document.getElementById('sideTabGirls').className = `w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${sec === 'girls' ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50'}`;
+      document.getElementById('mobTabBoys').className = `py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${sec === 'boys' ? 'bg-brand' : 'text-slate-600'}`;
+      document.getElementById('mobTabGirls').className = `py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${sec === 'girls' ? 'bg-brand' : 'text-slate-600'}`;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.view === state.activeView;
+        btn.className = `nav-btn flex items-center justify-center md:justify-start gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${active ? 'bg-brand shadow-xs' : 'text-slate-600 hover:bg-slate-100'}`;
+      });
+
+      document.getElementById('viewDashboard').classList.toggle('hidden', state.activeView !== 'dashboard');
+      document.getElementById('viewDaily').classList.toggle('hidden', state.activeView !== 'daily');
+      document.getElementById('viewMonthly').classList.toggle('hidden', state.activeView !== 'monthly');
+
+      renderDashboard();
+      renderDaily();
+      renderMonthly();
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined' || state.activeView !== 'dashboard' || state.layout === 'compact') return;
+      const sec = state.activeSection;
+      const labels = [], pSeries = [], xSeries = [];
+      const [y, m, d] = state.selectedDate.split('-').map(Number);
+
+      for (let i = 6; i >= 0; i--) {
+        const dt = new Date(y, m - 1, d); dt.setDate(dt.getDate() - i);
+        const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        labels.push(dt.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' }));
+        const c = getDayCounts(sec, iso);
+        pSeries.push(c.friday ? 0 : c.present);
+        xSeries.push(c.friday ? 0 : c.absent);
+      }
+
+      const trendCtx = document.getElementById('trendChart').getContext('2d');
+      if (trendChartInstance) trendChartInstance.destroy();
+      trendChartInstance = new Chart(trendCtx, {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'Present (P)', data: pSeries, backgroundColor: '#10b981', borderRadius: 6 }, { label: 'Absent (X)', data: xSeries, backgroundColor: '#be123c', borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+
+      const todayC = getDayCounts(sec, state.selectedDate);
+      const donutCtx = document.getElementById('donutChart').getContext('2d');
+      if (donutChartInstance) donutChartInstance.destroy();
+      donutChartInstance = new Chart(donutCtx, {
+        type: 'doughnut',
+        data: { labels: todayC.friday ? ['Friday Off'] : ['Present', 'Absent', 'Pending'], datasets: [{ data: todayC.friday ? [1] : [todayC.present, todayC.absent, todayC.unmarked], backgroundColor: todayC.friday ? ['#f59e0b'] : ['#10b981', '#be123c', '#cbd5e1'], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
+      });
+    }
+
+    function renderDashboard() {
+      const boys = getDayCounts('boys', state.selectedDate);
+      const girls = getDayCounts('girls', state.selectedDate);
+      const { monthName, year } = getMonthMeta(state.selectedDate);
+
+      document.getElementById('hdrBoysPill').textContent = boys.friday ? 'Boys: OFF' : `Boys: ${boys.present}/${boys.total}`;
+      document.getElementById('hdrGirlsPill').textContent = girls.friday ? 'Girls: OFF' : `Girls: ${girls.present}/${girls.total}`;
+
+      document.getElementById('dashBoysSummary').textContent = boys.friday ? 'OFF' : `${boys.present} / ${boys.total}`;
+      document.getElementById('dashBoysRate').textContent = boys.friday ? 'OFF' : `${boys.total ? Math.round((boys.present / boys.total) * 100) : 0}%`;
+      document.getElementById('dashBoysSub').textContent = boys.friday ? 'Friday Weekly Off' : `${boys.absent} absent · ${boys.unmarked} pending`;
+
+      document.getElementById('dashGirlsSummary').textContent = girls.friday ? 'OFF' : `${girls.present} / ${girls.total}`;
+      document.getElementById('dashGirlsRate').textContent = girls.friday ? 'OFF' : `${girls.total ? Math.round((girls.present / girls.total) * 100) : 0}%`;
+      document.getElementById('dashGirlsSub').textContent = girls.friday ? 'Friday Weekly Off' : `${girls.absent} absent · ${girls.unmarked} pending`;
+
+      document.getElementById('dashCombinedPresent').textContent = boys.friday ? 'OFF' : (boys.present + girls.present);
+      document.getElementById('dashCombinedOT').textContent = `${boys.totalOT + girls.totalOT}h OT`;
+      document.getElementById('dashDiscSplit').textContent = boys.friday ? 'Friday Off' : `Elec: ${boys.elecP + girls.elecP} · HVAC: ${boys.hvacP + girls.hvacP}`;
+      document.getElementById('dashMonthLabel').textContent = `${monthName} ${year}`;
+      document.getElementById('chartSectionLabel').textContent = state.activeSection === 'boys' ? 'Boys School' : 'Girls School';
+
+      const alerts = [];
+      ['boys', 'girls'].forEach(s => {
+        (state.workers[s] || []).forEach(w => {
+          const st = getWorkerMonthStats(s, w.id, state.selectedDate);
+          if (st.absent > 5) alerts.push({ ...w, section: s === 'boys' ? 'Boys' : 'Girls', absent: st.absent });
+        });
+      });
+      document.getElementById('dashAlertCount').textContent = alerts.length;
+      document.getElementById('dashAlertList').innerHTML = alerts.length === 0
+        ? `<p class="text-xs text-slate-500 py-2">No workers &gt;5 days absent in ${monthName}.</p>`
+        : alerts.map(a => `<div class="bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 flex items-center justify-between"><div><p class="text-xs font-bold text-slate-900">${escapeHtml(a.name)} <span class="text-slate-500 font-normal">(${a.section})</span></p><p class="text-[11px] text-slate-600">${escapeHtml(a.discipline || 'Electrical')} · ${escapeHtml(a.supplier)}</p></div><span class="px-2 py-0.5 rounded-md bg-rose-700 text-white text-[11px] font-bold">${a.absent}d</span></div>`).join('');
+
+      const sec = state.activeSection;
+      const workers = (state.workers[sec] || []).filter(w => !w.status || w.status === 'Active');
+      const dayRec = state.attendance[sec]?.[state.selectedDate] || {};
+      const supMap = {};
+      workers.forEach(w => {
+        const label = `${w.manpowerType === 'Rental' ? 'Rental' : 'Company'}: ${w.supplier}`;
+        if (!supMap[label]) supMap[label] = { total: 0, present: 0 };
+        supMap[label].total++; if (dayRec[w.id] === 'P') supMap[label].present++;
+      });
+      const entries = Object.entries(supMap);
+      document.getElementById('dashSupplierList').innerHTML = entries.length === 0
+        ? `<p class="text-xs text-slate-500">No active workers.</p>`
+        : entries.map(([label, info]) => {
+          const pct = info.total && !isFriday(state.selectedDate) ? Math.round((info.present / info.total) * 100) : 0;
+          return `<div><div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>${escapeHtml(label)}</span><span class="text-slate-500">${isFriday(state.selectedDate) ? 'OFF' : `${info.present}/${info.total}`}</span></div><div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="bg-brand h-full" style="width:${pct}%"></div></div></div>`;
+        }).join('');
+
+      document.getElementById('auditLogList').innerHTML = state.auditLog.length === 0
+        ? `<p class="text-xs text-slate-500 py-2">No edits logged yet today.</p>`
+        : state.auditLog.slice(0, 12).map(l => `<div class="text-xs flex justify-between gap-2 py-1 border-b border-slate-100"><span class="text-slate-700 truncate">${escapeHtml(l.msg)}</span><span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(l.time)}</span></div>`).join('');
+
+      renderCharts();
+    }
+
+    function renderDaily() {
+      const sec = state.activeSection;
+      const counts = getDayCounts(sec, state.selectedDate);
+      const friday = counts.friday;
+      const showOT = state.role === 'admin' || state.remoteConfig?.allowOT !== false;
+
+      document.getElementById('statPresent').textContent = friday ? 'OFF' : counts.present;
+      document.getElementById('statAbsent').textContent = friday ? 'OFF' : counts.absent;
+      document.getElementById('statUnmarked').textContent = friday ? '0' : counts.unmarked;
+      document.getElementById('dateReadable').textContent = formatReadableDate(state.selectedDate);
+      document.getElementById('markAllPresentBtn').classList.toggle('hidden', friday);
+      document.getElementById('copyYesterdayBtn').classList.toggle('hidden', friday);
+
+      const tot = counts.total || 1;
+      document.getElementById('barPresent').style.width = `${friday ? 0 : Math.round((counts.present / tot) * 100)}%`;
+      document.getElementById('barAbsent').style.width = `${friday ? 0 : Math.round((counts.absent / tot) * 100)}%`;
+      document.getElementById('progressLabel').textContent = friday ? 'Friday Off' : `${Math.round(((counts.present + counts.absent) / tot) * 100)}% marked (${counts.present + counts.absent}/${counts.total})`;
+
+      const workers = [
+        ...(state.workers.girls || []).map(w => ({ ...w, _sec: 'girls' })),
+        ...(state.workers.boys || []).map(w => ({ ...w, _sec: 'boys' }))
+      ];
+      const q = searchQuery.toLowerCase();
+      const filtered = workers.filter(w => {
+        const mD = selectedDiscipline === 'ALL' || (w.discipline || 'Electrical') === selectedDiscipline;
+        const mM = selectedManpower === 'ALL' || (w.manpowerType || 'Company') === selectedManpower;
+        const mQ = !q || w.name.toLowerCase().includes(q) || w.iqama.toLowerCase().includes(q) || (w.phone || '').toLowerCase().includes(q) || w.supplier.toLowerCase().includes(q);
+        return mD && mM && mQ;
+      });
+
+      const listEl = document.getElementById('workerList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-500">No workers match your filter.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((w, idx) => {
+        const wSec = w._sec || sec;
+        const dayRec = state.attendance[wSec]?.[state.selectedDate] || {};
+        const otRec = state.otHours[wSec]?.[state.selectedDate] || {};
+        const status = friday ? 'OFF' : (dayRec[w.id] || '');
+        const ot = Number(otRec[w.id] || 0);
+        const mStats = getWorkerMonthStats(wSec, w.id, state.selectedDate);
+        const schoolBadge = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold ${wSec === 'boys' ? 'bg-blue-100 text-blue-800' : 'bg-indigo-100 text-indigo-800'}">${wSec === 'boys' ? 'Boys' : 'Girls'}</span>`;
+        const isInactive = w.status && w.status !== 'Active';
+        const initials = w.name.trim().split(/\s+/).slice(0, 2).map(p => p[0] || '').join('').toUpperCase() || '?';
+        const statusBadge = isInactive ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">${escapeHtml(w.status)}</span>` : '';
+        const alertBadge = mStats.absent > 5 ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-rose-700 text-white text-[10px] font-bold">${mStats.absent}d Absent!</span>` : '';
+        const pBtn = status === 'P' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-300 hover:bg-emerald-50';
+        const xBtn = status === 'X' ? 'bg-rose-800 text-white border-rose-800' : 'bg-white text-rose-700 border-rose-300 hover:bg-rose-50';
+        const otBtn = ot > 0 ? 'bg-amber-100 text-amber-900 border-amber-300 font-bold' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100';
+
+        return `
+          <div class="bg-white border border-slate-200/80 rounded-2xl px-4 py-3 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-300 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${escapeHtml(initials)}</div>
+              <div class="min-w-0">
+                <button type="button" data-action="profile" data-sec="${wSec}" data-id="${w.id}" class="text-left font-bold text-sm text-slate-900 hover:text-blue-600 truncate block cursor-pointer">
+                  ${idx + 1}. ${escapeHtml(w.name)}${schoolBadge}${statusBadge}${alertBadge}
+                </button>
+                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(w.discipline || 'Electrical')} · ${escapeHtml(w.trade)} · <span class="font-semibold text-slate-700">${escapeHtml(w.manpowerType || 'Company')} (${escapeHtml(w.supplier)})</span> · Iqama: ${escapeHtml(w.iqama)}</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+              ${w.status === 'Transferred' ? `<span class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">Transferred → ${w.transferredTo === 'boys' ? 'Boys' : 'Girls'}</span>` : friday ? `<span class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">OFF</span>` : `
+                <button type="button" data-action="mark-p" data-sec="${wSec}" data-id="${w.id}" class="w-11 h-9 rounded-xl border font-extrabold text-xs cursor-pointer transition ${pBtn}">P</button>
+                <button type="button" data-action="mark-x" data-sec="${wSec}" data-id="${w.id}" class="w-11 h-9 rounded-xl border font-extrabold text-xs cursor-pointer transition ${xBtn}">X</button>
+                ${showOT ? `<button type="button" data-action="ot" data-sec="${wSec}" data-id="${w.id}" class="px-2.5 h-9 rounded-xl border text-[11px] cursor-pointer transition ${otBtn}">${ot > 0 ? `+${ot}h` : 'OT'}</button>` : ''}
+              `}
+              <button type="button" data-action="toggle-active" data-sec="${wSec}" data-id="${w.id}" class="px-2 h-9 rounded-xl text-[11px] font-semibold text-slate-500 hover:text-amber-600 cursor-pointer">${isInactive ? 'Activate' : 'Release'}</button>
+              <button type="button" data-action="edit" data-sec="${wSec}" data-id="${w.id}" class="px-2 h-9 rounded-xl text-[11px] font-semibold text-slate-500 hover:text-blue-600 cursor-pointer">Edit</button>
+              ${state.role === 'admin' ? `<button type="button" data-action="transfer" data-id="${w.id}" class="px-2 h-9 rounded-xl text-[11px] font-semibold text-slate-500 hover:text-indigo-600 cursor-pointer">${otherLabel}</button>` : ''}
+              <button type="button" data-action="remove" data-sec="${wSec}" data-id="${w.id}" class="px-1.5 h-9 rounded-xl text-xs text-slate-400 hover:text-rose-600 cursor-pointer">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMonthly() {
+      const sec = state.activeSection;
+      const { year, month, daysInMonth, monthName } = getMonthMeta(state.selectedDate);
+      document.getElementById('monthlyTitle').textContent = `${sec === 'boys' ? 'Boys School' : 'Girls School'} — ${monthName} ${year}`;
+      const workers = state.workers[sec] || [];
+      let html = `<thead><tr class="bg-slate-50 border-b border-slate-200 text-slate-600"><th class="p-2.5 text-left sticky left-0 bg-slate-50 z-10 min-w-[150px]">Employee</th><th class="p-2.5 text-left">Iqama</th>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const fri = isFriday(iso);
+        html += `<th class="p-1.5 text-center min-w-[28px] ${fri ? 'text-amber-700 bg-amber-50' : ''}">${d}</th>`;
+      }
+      html += `<th class="p-2.5 text-center">P</th><th class="p-2.5 text-center">X</th></tr></thead><tbody class="divide-y divide-slate-100">`;
+      workers.forEach(w => {
+        const stats = getWorkerMonthStats(sec, w.id, state.selectedDate);
+        html += `<tr><td class="p-2.5 font-semibold text-slate-900 sticky left-0 bg-white z-10 whitespace-nowrap">${escapeHtml(w.name)}${stats.absent > 5 ? ' <span class="text-rose-600 font-bold">(!)</span>' : ''}</td><td class="p-2.5 text-slate-500 whitespace-nowrap">${escapeHtml(w.iqama)}</td>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const fri = isFriday(iso);
+          const val = fri ? 'OFF' : (state.attendance[sec]?.[iso]?.[w.id] || '');
+          let cellCls = 'text-slate-400';
+          if (val === 'P') cellCls = 'bg-emerald-600 text-white font-bold';
+          else if (val === 'X') cellCls = 'bg-rose-800 text-white font-bold';
+          else if (val === 'OFF') cellCls = 'bg-amber-100 text-amber-900 font-bold';
+          html += `<td class="p-1 text-center ${fri ? '' : 'cursor-pointer hover:opacity-80'} ${cellCls}" data-cell-date="${iso}" data-cell-id="${w.id}">${val || '·'}</td>`;
+        }
+        html += `<td class="p-2.5 text-center font-bold text-emerald-700">${stats.present}</td><td class="p-2.5 text-center font-bold ${stats.absent > 5 ? 'text-rose-700' : 'text-slate-500'}">${stats.absent}</td></tr>`;
+      });
+      html += `</tbody>`;
+      document.getElementById('monthlyTable').innerHTML = html;
+    }
+
+    function buildWhatsAppMessage() {
+      const sec = state.activeSection;
+      const sectionName = sec === 'boys' ? 'Boys School' : 'Girls School';
+      const datePretty = formatReadableDate(state.selectedDate);
+
+      if (waReportMode === 'combined_client') {
+        const b = getDayCounts('boys', state.selectedDate);
+        const g = getDayCounts('girls', state.selectedDate);
+        if (b.friday) return `*DAILY MANPOWER REPORT — CLIENT*\nProject: ${state.projectTitle}\nDate: ${datePretty}\n\nStatus: *FRIDAY WEEKLY OFF*`;
+        return `*DAILY MANPOWER REPORT — CLIENT*\nProject: ${state.projectTitle}\nDate: ${datePretty}\n\n*Boys School:*\n• Electrical: ${b.elecP}\n• HVAC: ${b.hvacP}\n• Subtotal: ${b.present}\n\n*Girls School:*\n• Electrical: ${g.elecP}\n• HVAC: ${g.hvacP}\n• Subtotal: ${g.present}\n\n*Grand Total Present: ${b.present + g.present} / ${b.total + g.total}*`;
+      }
+
+      const counts = getDayCounts(sec, state.selectedDate);
+      const workers = (state.workers[sec] || []).filter(w => !w.status || w.status === 'Active');
+      const dayRec = state.attendance[sec]?.[state.selectedDate] || {};
+      if (counts.friday) return `*DAILY MANPOWER REPORT*\nProject: ${state.projectTitle}\nLocation: ${sectionName}\nDate: ${datePretty}\n\nStatus: *FRIDAY WEEKLY OFF*`;
+
+      if (waReportMode === 'client') {
+        const disc = { Electrical: { p: 0, t: 0 }, HVAC: { p: 0, t: 0 } };
+        workers.forEach(w => { const d = (w.discipline || 'Electrical') === 'HVAC' ? 'HVAC' : 'Electrical'; disc[d].t++; if (dayRec[w.id] === 'P') disc[d].p++; });
+        return `*DAILY MANPOWER REPORT — CLIENT*\nProject: ${state.projectTitle}\nLocation: *${sectionName}*\nDate: ${datePretty}\n\n• Electrical: ${disc.Electrical.p} / ${disc.Electrical.t}\n• HVAC: ${disc.HVAC.p} / ${disc.HVAC.t}\n• *Total Present: ${counts.present} / ${counts.total}*`;
+      }
+
+      const groups = {}, absentNames = [];
+      workers.forEach(w => {
+        const grp = `${w.manpowerType === 'Rental' ? 'Rental' : 'Company'} (${w.supplier})`;
+        if (!groups[grp]) groups[grp] = { p: 0, t: 0 };
+        groups[grp].t++;
+        if (dayRec[w.id] === 'P') groups[grp].p++;
+        else if (dayRec[w.id] === 'X') absentNames.push(`- ${w.name} [${w.supplier}]`);
+      });
+      const grpLines = Object.entries(groups).map(([g, v]) => `• ${g}: ${v.p}/${v.t}`).join('\n');
+      const absBlock = absentNames.length ? `\n\n*Absent (${absentNames.length}):*\n${absentNames.join('\n')}` : '\n\n*Absent:* None';
+      return `*INTERNAL MANPOWER REPORT (${state.companyName || 'COG'})*\nSection: *${sectionName}*\nDate: ${datePretty}\nSupervisor: ${state.foremanName || 'Site Supervisor'}\n\n*Total:* ${counts.present} Present / ${counts.absent} Absent\n\n*Company vs Rental:*\n${grpLines}${absBlock}`;
+    }
+
+    // Standard Monthly Sheet Builder (supports single or merged Boys+Girls lists with School column)
+    function buildExcelSheet(wb, sheetTitle, rowsWithSection, includeSchoolCol) {
+      const ws = wb.addWorksheet(sheetTitle.slice(0, 31));
+      const { year, month, daysInMonth, monthName } = getMonthMeta(state.selectedDate);
+      const incSup = document.getElementById('colIncludeSupplier').checked;
+      const incPhone = document.getElementById('colIncludePhone').checked;
+      const incOT = document.getElementById('colIncludeOT').checked;
+      const hdrFill = document.getElementById('excelHeaderColor').value || 'FFE2E8F0';
+
+      const fixedHeaders = ['Sl. No.'];
+      if (includeSchoolCol) fixedHeaders.push('School');
+      fixedHeaders.push('Name', 'Iqama / ID No.', 'Department / Trade');
+      if (incPhone) fixedHeaders.push('Phone');
+      if (incSup) fixedHeaders.push('Type', 'Company / Supplier');
+      const fixedCount = fixedHeaders.length;
+
+      const endHeaders = ['Total Present', 'Total Absent'];
+      if (incOT) endHeaders.push('Total OT');
+      endHeaders.push('Remarks');
+      const totalCols = fixedCount + daysInMonth + endHeaders.length;
+
+      ws.mergeCells(1, 1, 1, totalCols);
+      ws.getCell(1, 1).value = state.projectTitle;
+      ws.getCell(1, 1).font = { bold: true, size: 12 };
+      ws.getCell(1, 1).alignment = { horizontal: 'center', vertical: 'middle' };
+
+      ws.mergeCells(2, 1, 2, totalCols);
+      ws.getCell(2, 1).value = `${sheetTitle} — ${state.foremanName || 'M. Naushad'} (${state.companyName || 'COG'})`;
+      ws.getCell(2, 1).font = { bold: true, size: 11 };
+      ws.getCell(2, 1).alignment = { horizontal: 'center', vertical: 'middle' };
+
+      ws.mergeCells(3, 1, 3, totalCols);
+      ws.getCell(3, 1).value = `TIME SHEET FOR THE PERIOD OF 01 ${monthName} ${year} TO ${String(daysInMonth).padStart(2, '0')} ${monthName} ${year}`;
+      ws.getCell(3, 1).font = { bold: true, size: 10 };
+      ws.getCell(3, 1).alignment = { horizontal: 'center', vertical: 'middle' };
+
+      fixedHeaders.forEach((h, i) => {
+        ws.mergeCells(4, i + 1, 5, i + 1);
+        const cell = ws.getCell(4, i + 1);
+        cell.value = h; cell.font = { bold: true, size: 9 };
+        cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hdrFill } };
+      });
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const col = fixedCount + d;
+        const dt = new Date(year, month - 1, d);
+        const cDay = ws.getCell(4, col), cDow = ws.getCell(5, col);
+        cDay.value = d; cDow.value = dt.toLocaleDateString('en-US', { weekday: 'short' });
+        [cDay, cDow].forEach(c => {
+          c.font = { bold: true, size: 8 }; c.alignment = { horizontal: 'center', vertical: 'middle' };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: dt.getDay() === 5 ? 'FFFEF3C7' : hdrFill } };
+        });
+      }
+
+      endHeaders.forEach((h, i) => {
+        const col = fixedCount + daysInMonth + 1 + i;
+        ws.mergeCells(4, col, 5, col);
+        const cell = ws.getCell(4, col);
+        cell.value = h; cell.font = { bold: true, size: 9 };
+        cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hdrFill } };
+      });
+
+      rowsWithSection.forEach(({ sec, w }, idx) => {
+        const r = 6 + idx;
+        let cIdx = 1;
+        ws.getCell(r, cIdx++).value = idx + 1;
+        if (includeSchoolCol) ws.getCell(r, cIdx++).value = sec === 'boys' ? 'Boys School' : 'Girls School';
+        ws.getCell(r, cIdx++).value = w.name;
+        ws.getCell(r, cIdx++).value = w.iqama;
+        ws.getCell(r, cIdx++).value = `${w.discipline || 'Electrical'} - ${w.trade}`;
+        if (incPhone) ws.getCell(r, cIdx++).value = w.phone || '';
+        if (incSup) { ws.getCell(r, cIdx++).value = w.manpowerType || 'Company'; ws.getCell(r, cIdx++).value = w.supplier; }
+
+        let pCount = 0, xCount = 0, otSum = 0;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          otSum += Number(state.otHours[sec]?.[iso]?.[w.id] || 0);
+          const fri = isFriday(iso);
+          const val = fri ? 'OFF' : (state.attendance[sec]?.[iso]?.[w.id] || '');
+          const cell = ws.getCell(r, fixedCount + d);
+          cell.value = val; cell.alignment = { horizontal: 'center', vertical: 'middle' };
+          cell.font = { bold: true, size: 8, color: { argb: val === 'P' || val === 'X' ? 'FFFFFFFF' : 'FF1E293B' } };
+          if (val === 'P') { pCount++; cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF16A34A' } }; }
+          else if (val === 'X') { xCount++; cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF9F1239' } }; }
+          else if (val === 'OFF') { cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } }; }
+        }
+
+        let eIdx = fixedCount + daysInMonth + 1;
+        ws.getCell(r, eIdx++).value = pCount;
+        ws.getCell(r, eIdx++).value = xCount;
+        if (incOT) ws.getCell(r, eIdx++).value = otSum;
+        const remCell = ws.getCell(r, eIdx);
+        if (xCount > 5) { remCell.value = `ALERT: ${xCount} Days Absent (>5)`; remCell.font = { bold: true, color: { argb: 'FF9F1239' } }; }
+        else if (w.status && w.status !== 'Active') { remCell.value = w.status; }
+      });
+
+      for (let c = 1; c <= fixedCount; c++) ws.getColumn(c).width = c === 1 ? 7 : 20;
+      for (let d = 1; d <= daysInMonth; d++) ws.getColumn(fixedCount + d).width = 4.2;
+      for (let c = fixedCount + daysInMonth + 1; c <= totalCols; c++) ws.getColumn(c).width = 16;
+    }
+
+    async function exportToExcel(mode) {
+      if (typeof ExcelJS === 'undefined') { showToast('Excel library still loading...'); return; }
+      const { monthName, year } = getMonthMeta(state.selectedDate);
+      const wb = new ExcelJS.Workbook();
+      const boysAll = (state.workers.boys || []).map(w => ({ sec: 'boys', w }));
+      const girlsAll = (state.workers.girls || []).map(w => ({ sec: 'girls', w }));
+
+      if (mode === 'final1') {
+        buildExcelSheet(wb, 'Boys (Electrical)', boysAll.filter(x => (x.w.discipline || 'Electrical') === 'Electrical'), false);
+        buildExcelSheet(wb, 'Girls (Electrical)', girlsAll.filter(x => (x.w.discipline || 'Electrical') === 'Electrical'), false);
+        buildExcelSheet(wb, 'Boys (HVAC)', boysAll.filter(x => x.w.discipline === 'HVAC'), false);
+        buildExcelSheet(wb, 'Girls (HVAC)', girlsAll.filter(x => x.w.discipline === 'HVAC'), false);
+      } else if (mode === 'final2') {
+        const allElec = [...boysAll, ...girlsAll].filter(x => (x.w.discipline || 'Electrical') === 'Electrical');
+        const allHvac = [...boysAll, ...girlsAll].filter(x => x.w.discipline === 'HVAC');
+        const allRental = [...boysAll, ...girlsAll].filter(x => x.w.manpowerType === 'Rental');
+        buildExcelSheet(wb, 'All Electrical (B+G)', allElec, true);
+        buildExcelSheet(wb, 'All HVAC (B+G)', allHvac, true);
+        buildExcelSheet(wb, 'All Rental (B+G)', allRental, true);
+        const suppliers = Array.from(new Set(allRental.map(x => x.w.supplier))).filter(Boolean);
+        suppliers.forEach(sup => {
+          buildExcelSheet(wb, `Rental - ${sup}`, allRental.filter(x => x.w.supplier === sup), true);
+        });
+      } else if (mode === 'boys') {
+        buildExcelSheet(wb, 'Boys School', boysAll, false);
+      } else if (mode === 'girls') {
+        buildExcelSheet(wb, 'Girls School', girlsAll, false);
+      }
+
+      const thinBorder = { top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
+      wb.eachSheet(ws => {
+        ws.eachRow({ includeEmpty: false }, (row, rowNum) => {
+          if (rowNum >= 4) row.eachCell(cell => { cell.border = thinBorder; });
+        });
+      });
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `Attendance_${mode}_${monthName}_${year}.xlsx`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      document.getElementById('exportModal').classList.add('hidden');
+      showToast(`Downloaded ${a.download}`);
+    }
+
+    async function exportDailyClientExcel() {
+      if (typeof ExcelJS === 'undefined') return;
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('Daily Client Report');
+      const b = getDayCounts('boys', state.selectedDate);
+      const g = getDayCounts('girls', state.selectedDate);
+      ws.addRow([state.projectTitle]).font = { bold: true, size: 12 };
+      ws.addRow([`Daily Client Manpower Report — ${formatReadableDate(state.selectedDate)}`]).font = { bold: true };
+      ws.addRow([]);
+      ws.addRow(['School', 'Department', 'Total Active', 'Present (P)', 'Absent (X)']).font = { bold: true };
+      ws.addRow(['Boys School', 'Electrical + HVAC', b.total, b.friday ? 'OFF' : b.present, b.friday ? 'OFF' : b.absent]);
+      ws.addRow(['Girls School', 'Electrical + HVAC', g.total, g.friday ? 'OFF' : g.present, g.friday ? 'OFF' : g.absent]);
+      ws.addRow(['GRAND TOTAL', 'Combined', b.total + g.total, b.friday ? 'OFF' : b.present + g.present, b.friday ? 'OFF' : b.absent + g.absent]).font = { bold: true };
+      [1,2,3,4,5].forEach(c => { ws.getColumn(c).width = 20; });
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `Daily_Client_Report_${state.selectedDate}.xlsx`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      showToast(`Downloaded ${a.download}`);
+    }
+
+    function printDailyClientPDF() {
+      const b = getDayCounts('boys', state.selectedDate);
+      const g = getDayCounts('girls', state.selectedDate);
+      const area = document.getElementById('dailyClientPrintArea');
+      area.innerHTML = `
+        <div class="flex items-center justify-between border-b-2 border-slate-900 pb-4">
+          <div class="flex items-center gap-3">
+            ${state.logoDataUrl ? `<img src="${state.logoDataUrl}" class="h-12 w-12 object-contain" />` : ''}
+            <div><h1 class="text-lg font-extrabold text-slate-900">${escapeHtml(state.projectTitle)}</h1><p class="text-xs text-slate-600">Daily Manpower Attendance Report — ${formatReadableDate(state.selectedDate)}</p></div>
+          </div>
+          <div class="text-right text-xs text-slate-600"><p><strong>Company:</strong> ${escapeHtml(state.companyName)}</p><p><strong>Prepared By:</strong> ${escapeHtml(state.foremanName)}</p></div>
+        </div>
+        <table class="w-full text-xs border-collapse border border-slate-300 mt-4">
+          <thead><tr class="bg-slate-100"><th class="border border-slate-300 p-2 text-left">School</th><th class="border border-slate-300 p-2 text-center">Electrical (P)</th><th class="border border-slate-300 p-2 text-center">HVAC (P)</th><th class="border border-slate-300 p-2 text-center">Total Present</th><th class="border border-slate-300 p-2 text-center">Absent (X)</th></tr></thead>
+          <tbody>
+            <tr><td class="border border-slate-300 p-2 font-semibold">Boys School</td><td class="border border-slate-300 p-2 text-center">${b.friday ? 'OFF' : b.elecP}</td><td class="border border-slate-300 p-2 text-center">${b.friday ? 'OFF' : b.hvacP}</td><td class="border border-slate-300 p-2 text-center font-bold">${b.friday ? 'OFF' : b.present}</td><td class="border border-slate-300 p-2 text-center">${b.friday ? 'OFF' : b.absent}</td></tr>
+            <tr><td class="border border-slate-300 p-2 font-semibold">Girls School</td><td class="border border-slate-300 p-2 text-center">${g.friday ? 'OFF' : g.elecP}</td><td class="border border-slate-300 p-2 text-center">${g.friday ? 'OFF' : g.hvacP}</td><td class="border border-slate-300 p-2 text-center font-bold">${g.friday ? 'OFF' : g.present}</td><td class="border border-slate-300 p-2 text-center">${g.friday ? 'OFF' : g.absent}</td></tr>
+            <tr class="bg-slate-50 font-bold"><td class="border border-slate-300 p-2">GRAND TOTAL</td><td class="border border-slate-300 p-2 text-center">${b.friday ? 'OFF' : b.elecP + g.elecP}</td><td class="border border-slate-300 p-2 text-center">${b.friday ? 'OFF' : b.hvacP + g.hvacP}</td><td class="border border-slate-300 p-2 text-center">${b.friday ? 'OFF' : b.present + g.present}</td><td class="border border-slate-300 p-2 text-center">${b.friday ? 'OFF' : b.absent + g.absent}</td></tr>
+          </tbody>
+        </table>
+        <div class="grid grid-cols-3 gap-8 pt-12 text-center text-xs text-slate-600">
+          <div class="border-t border-slate-400 pt-2">Prepared By (${escapeHtml(state.foremanName)})</div>
+          <div class="border-t border-slate-400 pt-2">Site Engineer</div>
+          <div class="border-t border-slate-400 pt-2">Client / PM Approval</div>
+        </div>`;
+      area.classList.add('print-active');
+      document.getElementById('viewMonthly').classList.remove('print-active');
+      document.getElementById('clientReportModal').classList.add('hidden');
+      window.print();
+      area.classList.remove('print-active');
+    }
+
+    async function pushToCloud(silent = false) {
+      const url = (document.getElementById('cloudUrlInput').value || state.cloudSyncUrl || '').trim();
+      if (!url) { if (silent !== true) showToast('Paste your Google Apps Script URL first'); return; }
+      state.cloudSyncUrl = url; saveState();
+      try {
+        let remote = {};
+        try { const res = await fetch(url); remote = await res.json(); } catch (e) {}
+        for (const sec of ['boys', 'girls']) {
+          const rSec = remote[sec] || {};
+          const otherWorkers = (rSec.workers || []).filter(w => (w.discipline || 'Electrical') !== 'HVAC');
+          const myWorkers = (state.workers[sec] || []).filter(w => (w.discipline || 'Electrical') === 'HVAC');
+          const otherIds = new Set(otherWorkers.map(w => w.id)), myIds = new Set(myWorkers.map(w => w.id));
+          const mergedAtt = {}, mergedOT = {};
+          new Set([...Object.keys(rSec.attendance || {}), ...Object.keys(state.attendance[sec] || {})]).forEach(d => {
+            mergedAtt[d] = {};
+            const rDay = (rSec.attendance || {})[d] || {}, mDay = (state.attendance[sec] || {})[d] || {};
+            Object.keys(rDay).forEach(id => { if (otherIds.has(id)) mergedAtt[d][id] = rDay[id]; });
+            Object.keys(mDay).forEach(id => { if (myIds.has(id)) mergedAtt[d][id] = mDay[id]; });
+          });
+          new Set([...Object.keys(rSec.otHours || {}), ...Object.keys(state.otHours[sec] || {})]).forEach(d => {
+            mergedOT[d] = {};
+            const rDay = (rSec.otHours || {})[d] || {}, mDay = (state.otHours[sec] || {})[d] || {};
+            Object.keys(rDay).forEach(id => { if (otherIds.has(id)) mergedOT[d][id] = rDay[id]; });
+            Object.keys(mDay).forEach(id => { if (myIds.has(id)) mergedOT[d][id] = mDay[id]; });
+          });
+          const payloadToPush = { workers: [...otherWorkers, ...myWorkers], attendance: mergedAtt, otHours: mergedOT };
+          await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ section: sec, payload: payloadToPush }) });
+        }
+        hasPendingLocalSync = false;
+        if (silent !== true) showToast('Synced Boys & Girls HVAC to Cloud!');
+      } catch (err) { if (silent !== true) showToast('Sync failed'); }
+    }
+
+    async function pullFromCloud() {
+      const url = document.getElementById('cloudUrlInput').value.trim();
+      if (!url) return;
+      state.cloudSyncUrl = url; saveState();
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const secs = ['boys', 'girls'];
+        secs.forEach(sec => {
+          if (data[sec] && data[sec].workers) {
+            state.workers[sec] = data[sec].workers;
+            state.attendance[sec] = data[sec].attendance || {};
+            state.otHours[sec] = data[sec].otHours || {};
+          }
+          if (state.role !== 'admin' && data[sec]) {
+            if (data[sec].remoteConfig) state.remoteConfig = data[sec].remoteConfig;
+            if (data[sec].projectTitle) state.projectTitle = data[sec].projectTitle;
+          }
+        });
+        saveState(); render(); showToast('Pulled latest cloud data!');
+      } catch (err) { showToast('Could not pull — check URL'); }
+    }
+
+    function openExportModal() {
+      const { monthName, year } = getMonthMeta(state.selectedDate);
+      document.getElementById('exportMonthLabel').textContent = `${monthName} ${year}`;
+      document.getElementById('exportModal').classList.remove('hidden');
+    }
+
+    function openClientReportModal() {
+      const counts = getDayCounts(state.activeSection, state.selectedDate);
+      const warnEl = document.getElementById('whatsappWarning');
+      const copyBtn = document.getElementById('copyWhatsAppBtn');
+      const waLink = document.getElementById('openWhatsAppLink');
+      const locked = waReportMode !== 'combined_client' && !counts.friday && counts.unmarked > 0;
+      if (locked) {
+        warnEl.innerHTML = `<div class="flex items-center justify-between gap-2"><span><strong>Locked:</strong> ${counts.unmarked} worker(s) unmarked.</span><button id="markRemainingBtn" type="button" class="bg-amber-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">Mark Remaining P</button></div>`;
+        warnEl.classList.remove('hidden'); copyBtn.disabled = true; copyBtn.classList.add('opacity-40'); waLink.classList.add('opacity-40', 'pointer-events-none');
+        document.getElementById('markRemainingBtn').addEventListener('click', () => {
+          const sec = state.activeSection;
+          if (!state.attendance[sec][state.selectedDate]) state.attendance[sec][state.selectedDate] = {};
+          state.workers[sec].filter(w => !w.status || w.status === 'Active').forEach(w => { if (!state.attendance[sec][state.selectedDate][w.id]) state.attendance[sec][state.selectedDate][w.id] = 'P'; });
+          saveState(); render(); openClientReportModal();
+        });
+      } else {
+        warnEl.classList.add('hidden'); copyBtn.disabled = false; copyBtn.classList.remove('opacity-40'); waLink.classList.remove('opacity-40', 'pointer-events-none');
+      }
+      const msg = buildWhatsAppMessage();
+      document.getElementById('whatsappPreview').value = msg;
+      waLink.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      document.getElementById('clientReportModal').classList.remove('hidden');
+    }
+
+    // Event Listeners
+    ['roleSelect', 'mobRoleSelect'].forEach(id => document.getElementById(id).addEventListener('change', (e) => { state.role = e.target.value; saveState(); render(); }));
+    document.getElementById('attendanceDate').addEventListener('change', (e) => { if (!e.target.value) return; state.selectedDate = e.target.value; saveState(); render(); });
+    ['sideTabBoys', 'mobTabBoys'].forEach(id => document.getElementById(id).addEventListener('click', () => { if (state.role === 'admin') { state.activeSection = 'boys'; saveState(); render(); } }));
+    ['sideTabGirls', 'mobTabGirls'].forEach(id => document.getElementById(id).addEventListener('click', () => { if (state.role === 'admin') { state.activeSection = 'girls'; saveState(); render(); } }));
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => { state.activeView = btn.dataset.view; saveState(); render(); }));
+
+    document.getElementById('rolloverMonthBtn').addEventListener('click', () => {
+      const [y, m] = state.selectedDate.split('-').map(Number);
+      const next = new Date(y, m, 1); // 1st of next month
+      state.selectedDate = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-01`;
+      logAudit(`Rolled over to ${getMonthMeta(state.selectedDate).monthName} ${next.getFullYear()}`);
+      saveState(); render();
+      showToast(`Ready for ${getMonthMeta(state.selectedDate).monthName} ${next.getFullYear()} (Fridays auto-OFF)`);
+    });
+
+    document.getElementById('globalSearchInput').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const resEl = document.getElementById('globalSearchResults');
+      if (!q) { resEl.classList.add('hidden'); resEl.innerHTML = ''; return; }
+      const hits = [];
+      ['boys', 'girls'].forEach(sec => {
+        (state.workers[sec] || []).forEach(w => {
+          if (w.name.toLowerCase().includes(q) || w.iqama.toLowerCase().includes(q) || w.supplier.toLowerCase().includes(q)) hits.push({ sec, w });
+        });
+      });
+      resEl.classList.remove('hidden');
+      resEl.innerHTML = hits.length === 0 ? `<p class="text-xs text-slate-500 p-2">No matching worker.</p>` : hits.slice(0, 8).map(h => `
+        <button type="button" data-gsec="${h.sec}" data-gid="${h.w.id}" class="w-full text-left py-2 px-2.5 hover:bg-slate-50 rounded-lg flex items-center justify-between cursor-pointer">
+          <div><span class="text-xs font-bold text-slate-900">${escapeHtml(h.w.name)}</span> <span class="text-[11px] text-slate-500">(${h.sec === 'boys' ? 'Boys' : 'Girls'} · ${escapeHtml(h.w.discipline || 'Electrical')})</span></div>
+          <span class="text-[11px] font-semibold text-blue-600">View Profile →</span>
+        </button>`).join('');
+    });
+    document.getElementById('globalSearchResults').addEventListener('click', (e) => { const btn = e.target.closest('button[data-gid]'); if (btn) openProfileDrawer(btn.dataset.gsec, btn.dataset.gid); });
+
+    document.getElementById('foremanNameInput').addEventListener('input', (e) => { state.foremanName = e.target.value; saveState(); });
+    document.getElementById('companyNameInput').addEventListener('input', (e) => { state.companyName = e.target.value; saveState(); });
+    document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value; renderDaily(); });
+    document.getElementById('disciplineFilter').addEventListener('change', (e) => { selectedDiscipline = e.target.value; renderDaily(); });
+    document.getElementById('manpowerFilter').addEventListener('change', (e) => { selectedManpower = e.target.value; renderDaily(); });
+
+    document.getElementById('markAllPresentBtn').addEventListener('click', () => {
+      if (isFriday(state.selectedDate) || !canEditDate(state.selectedDate)) return;
+      const sec = state.activeSection;
+      if (!state.attendance[sec][state.selectedDate]) state.attendance[sec][state.selectedDate] = {};
+      ['boys', 'girls'].forEach(s => { if (!state.attendance[s][state.selectedDate]) state.attendance[s][state.selectedDate] = {}; (state.workers[s] || []).filter(w => (!w.status || w.status === 'Active') && (w.discipline || 'Electrical') === 'HVAC').forEach(w => { state.attendance[s][state.selectedDate][w.id] = 'P'; }); });
+      logAudit(`Marked all ${sec} active workers P (${state.selectedDate})`);
+      saveState(); render(); scheduleSupervisorAutoPush(sec); showToast('Marked all active workers P');
+    });
+
+    document.getElementById('copyYesterdayBtn').addEventListener('click', () => {
+      if (isFriday(state.selectedDate) || !canEditDate(state.selectedDate)) return;
+      const [y, m, d] = state.selectedDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d); dt.setDate(dt.getDate() - 1);
+      if (dt.getDay() === 5) dt.setDate(dt.getDate() - 1);
+      const prevISO = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      const sec = state.activeSection;
+      const prevRec = state.attendance[sec]?.[prevISO];
+      if (!prevRec || Object.keys(prevRec).length === 0) { showToast('No attendance found for previous working day'); return; }
+      state.attendance[sec][state.selectedDate] = { ...prevRec };
+      logAudit(`Copied ${sec} attendance from ${prevISO}`);
+      saveState(); render(); scheduleSupervisorAutoPush(sec); showToast(`Copied attendance from ${prevISO}`);
+    });
+
+    document.getElementById('workerList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const { id, action } = btn.dataset;
+      const sec = btn.dataset.sec || state.activeSection;
+      if (action === 'profile') openProfileDrawer(sec, id);
+      else if (action === 'mark-p') markAttendance(sec, state.selectedDate, id, 'P');
+      else if (action === 'mark-x') markAttendance(sec, state.selectedDate, id, 'X');
+      else if (action === 'ot') toggleOT(sec, state.selectedDate, id);
+      else if (action === 'transfer') transferWorker(sec, id);
+      else if (action === 'toggle-active') {
+        const w = state.workers[sec].find(x => x.id === id); if (!w) return;
+        w.status = (w.status && w.status !== 'Active') ? 'Active' : 'Released';
+        logAudit(`${w.name} marked ${w.status}`);
+        saveState(); autoSyncAdminSection(sec); render(); showToast(`${w.name} marked ${w.status}`);
+      } else if (action === 'edit') {
+        const w = state.workers[sec].find(x => x.id === id); if (!w) return;
+        document.getElementById('workerModalTitle').textContent = 'Edit Worker';
+        document.getElementById('editWorkerId').value = w.id;
+        document.getElementById('editWorkerOrigSection').value = sec;
+        document.getElementById('workerSchool').value = sec;
+        document.getElementById('workerName').value = w.name;
+        document.getElementById('workerIqama').value = w.iqama;
+        document.getElementById('workerPhone').value = w.phone || '';
+        document.getElementById('workerDiscipline').value = w.discipline || 'Electrical';
+        setTradeInput(w.trade);
+        document.getElementById('workerManpowerType').value = w.manpowerType || 'Company';
+        setSupplierInputs(w.supplier);
+        document.getElementById('addModal').classList.remove('hidden');
+      } else if (action === 'remove') {
+        state.workers[sec] = state.workers[sec].filter(w => w.id !== id);
+        saveState(); autoSyncAdminSection(sec); render();
+      }
+    });
+
+    document.getElementById('closeDrawerBtn').addEventListener('click', () => document.getElementById('profileDrawer').classList.add('hidden'));
+    document.getElementById('drawerEditBtn').addEventListener('click', () => {
+      if (!drawerTarget) return;
+      document.getElementById('profileDrawer').classList.add('hidden');
+      state.activeSection = drawerTarget.sec;
+      const w = state.workers[drawerTarget.sec].find(x => x.id === drawerTarget.workerId); if (!w) return;
+      document.getElementById('workerModalTitle').textContent = 'Edit Worker';
+      document.getElementById('editWorkerId').value = w.id;
+        document.getElementById('editWorkerOrigSection').value = sec;
+        document.getElementById('workerSchool').value = sec;
+      document.getElementById('workerName').value = w.name; document.getElementById('workerIqama').value = w.iqama;
+      document.getElementById('workerPhone').value = w.phone || ''; document.getElementById('workerDiscipline').value = w.discipline || 'Electrical';
+      setTradeInput(w.trade); document.getElementById('workerManpowerType').value = w.manpowerType || 'Company';
+      setSupplierInputs(w.supplier);
+      document.getElementById('addModal').classList.remove('hidden');
+    });
+    document.getElementById('drawerTransferBtn').addEventListener('click', () => {
+      if (!drawerTarget) return;
+      document.getElementById('profileDrawer').classList.add('hidden');
+      transferWorker(drawerTarget.sec, drawerTarget.workerId);
+    });
+
+    document.getElementById('monthlyTable').addEventListener('click', (e) => {
+      const td = e.target.closest('td[data-cell-date]');
+      if (!td) return;
+      const iso = td.dataset.cellDate, id = td.dataset.cellId;
+      if (isFriday(iso) || !canEditDate(iso)) return;
+      const sec = state.activeSection;
+      if (!state.attendance[sec][iso]) state.attendance[sec][iso] = {};
+      const curr = state.attendance[sec][iso][id];
+      if (!curr) state.attendance[sec][iso][id] = 'P';
+      else if (curr === 'P') state.attendance[sec][iso][id] = 'X';
+      else delete state.attendance[sec][iso][id];
+      saveState(); render();
+    });
+
+    document.getElementById('workerSupplierSelect').addEventListener('change', (e) => { document.getElementById('workerSupplierCustom').classList.toggle('hidden', e.target.value !== 'CUSTOM'); });
+    document.getElementById('openAddModalBtn').addEventListener('click', () => {
+      document.getElementById('workerModalTitle').textContent = `Add Worker (${state.activeSection === 'boys' ? 'Boys' : 'Girls'} School)`;
+      document.getElementById('editWorkerId').value = '';
+      document.getElementById('editWorkerOrigSection').value = '';
+      document.getElementById('addWorkerForm').reset();
+      document.getElementById('workerSchool').value = state.activeSection || 'girls';
+      if (state.disciplineScope && state.disciplineScope !== 'ALL') document.getElementById('workerDiscipline').value = state.disciplineScope;
+      setSupplierInputs(state.companyName || 'COG');
+      document.getElementById('addModal').classList.remove('hidden');
+    });
+    ['closeAddModalBtn', 'cancelAddModalBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => { document.getElementById('addModal').classList.add('hidden'); document.getElementById('addWorkerForm').reset(); }));
+    document.getElementById('addWorkerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editWorkerId').value;
+      const name = document.getElementById('workerName').value.trim(), iqama = document.getElementById('workerIqama').value.trim();
+      const phone = document.getElementById('workerPhone').value.trim(), discipline = document.getElementById('workerDiscipline').value;
+      const trade = document.getElementById('workerTrade').value.trim(), manpowerType = document.getElementById('workerManpowerType').value;
+      const supplier = getSupplierValue();
+      if (!name || !iqama || !trade || !supplier) return;
+      const sec = state.activeSection;
+      const obj = { id: editId || ('w_' + Date.now()), name, iqama, phone, discipline, trade, manpowerType, supplier };
+      if (editId) {
+        const idx = state.workers[sec].findIndex(w => w.id === editId);
+        if (idx !== -1) state.workers[sec][idx] = { ...state.workers[sec][idx], ...obj };
+        logAudit(`Edited ${name}`); showToast('Worker updated');
+      } else {
+        state.workers[sec].push(obj); logAudit(`Added ${name} (${sec})`); showToast('Worker added');
+      }
+      saveState(); autoSyncAdminSection(sec); document.getElementById('addModal').classList.add('hidden'); document.getElementById('addWorkerForm').reset(); render();
+    });
+
+    // Customize & Remote Supervisor Controls
+    ['sideCustomizeBtn', 'mobCustomizeBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => {
+      document.getElementById('layoutSelect').value = state.layout || 'bento';
+      document.getElementById('accentSelect').value = state.accent || 'blue';
+      document.getElementById('projectTitleInput').value = state.projectTitle;
+      document.getElementById('broadcastInput').value = state.remoteConfig?.broadcastMsg || '';
+      document.getElementById('cfgLockPast').checked = !!state.remoteConfig?.lockPastDates;
+      document.getElementById('cfgAllowAdd').checked = state.remoteConfig?.allowAddWorker !== false;
+      document.getElementById('cfgAllowOT').checked = state.remoteConfig?.allowOT !== false;
+      document.getElementById('customizeModal').classList.remove('hidden');
+    }));
+    document.getElementById('closeCustomizeBtn').addEventListener('click', () => document.getElementById('customizeModal').classList.add('hidden'));
+    document.getElementById('logoUploadInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { state.logoDataUrl = reader.result; saveState(); render(); showToast('Logo updated'); };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('clearLogoBtn').addEventListener('click', () => { state.logoDataUrl = ''; saveState(); render(); showToast('Logo removed'); });
+    document.getElementById('saveCustomizeBtn').addEventListener('click', () => {
+      state.layout = document.getElementById('layoutSelect').value;
+      state.accent = document.getElementById('accentSelect').value;
+      state.projectTitle = document.getElementById('projectTitleInput').value.trim() || defaultState.projectTitle;
+      if (state.role === 'admin') {
+        state.remoteConfig = {
+          broadcastMsg: document.getElementById('broadcastInput').value.trim(),
+          lockPastDates: document.getElementById('cfgLockPast').checked,
+          allowAddWorker: document.getElementById('cfgAllowAdd').checked,
+          allowOT: document.getElementById('cfgAllowOT').checked
+        };
+      }
+      saveState(); autoSyncAdminSection('boys'); autoSyncAdminSection('girls'); document.getElementById('customizeModal').classList.add('hidden'); render(); showToast('Settings saved & synced to supervisors!');
+    });
+
+    document.getElementById('openBulkModalBtn').addEventListener('click', () => {
+      document.getElementById('bulkSectionLabel').textContent = state.activeSection === 'boys' ? 'Boys School' : 'Girls School';
+      document.getElementById('bulkModal').classList.remove('hidden');
+    });
+    ['closeBulkModalBtn', 'cancelBulkModalBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => document.getElementById('bulkModal').classList.add('hidden')));
+    document.getElementById('saveBulkBtn').addEventListener('click', () => {
+      const lines = document.getElementById('bulkInput').value.split('\n').map(l => l.trim()).filter(Boolean);
+      let added = 0;
+      lines.forEach((line, i) => {
+        const p = line.split(',').map(x => x.trim());
+        if (p.length >= 2) {
+          state.workers[state.activeSection].push({
+            id: 'wb_' + Date.now() + '_' + i, name: p[0], iqama: p[1] || '-',
+            discipline: (p[2] && p[2].toLowerCase().includes('hvac')) ? 'HVAC' : 'Electrical',
+            trade: p[3] || 'Electrician', manpowerType: (p[4] && p[4].toLowerCase().includes('rent')) ? 'Rental' : 'Company',
+            supplier: p[5] || state.companyName || 'COG', phone: p[6] || ''
+          });
+          added++;
+        }
+      });
+      if (added > 0) { saveState(); document.getElementById('bulkInput').value = ''; document.getElementById('bulkModal').classList.add('hidden'); render(); showToast(`Imported ${added} workers`); }
+    });
+
+    ['sideSyncBtn', 'mobSyncBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => {
+      document.getElementById('cloudUrlInput').value = state.cloudSyncUrl || '';
+      document.getElementById('pullCloudBtn').textContent = state.role === 'admin' ? 'Pull Live Data' : 'Pull Updates';
+      document.getElementById('syncModal').classList.remove('hidden');
+    }));
+    document.getElementById('closeSyncModalBtn').addEventListener('click', () => document.getElementById('syncModal').classList.add('hidden'));
+    document.getElementById('pushCloudBtn').addEventListener('click', pushToCloud);
+    document.getElementById('pullCloudBtn').addEventListener('click', pullFromCloud);
+
+    ['sideExportBtn', 'mobExportBtn'].forEach(id => document.getElementById(id).addEventListener('click', openExportModal));
+    document.getElementById('closeExportModalBtn').addEventListener('click', () => document.getElementById('exportModal').classList.add('hidden'));
+    document.getElementById('exportFinal1Btn').addEventListener('click', () => exportToExcel('final1'));
+    document.getElementById('exportFinal2Btn').addEventListener('click', () => exportToExcel('final2'));
+    document.getElementById('exportBoysBtn').addEventListener('click', () => exportToExcel('boys'));
+    document.getElementById('exportGirlsBtn').addEventListener('click', () => exportToExcel('girls'));
+
+    ['sideClientReportBtn', 'mobClientReportBtn'].forEach(id => document.getElementById(id).addEventListener('click', openClientReportModal));
+    document.getElementById('closeClientReportBtn').addEventListener('click', () => document.getElementById('clientReportModal').classList.add('hidden'));
+    document.getElementById('waModeClientBtn').addEventListener('click', () => { waReportMode = 'client'; openClientReportModal(); });
+    document.getElementById('waModeCombinedClientBtn').addEventListener('click', () => { waReportMode = 'combined_client'; openClientReportModal(); });
+    document.getElementById('waModeInternalBtn').addEventListener('click', () => { waReportMode = 'internal'; openClientReportModal(); });
+    document.getElementById('dailyClientExcelBtn').addEventListener('click', exportDailyClientExcel);
+    document.getElementById('dailyClientPdfBtn').addEventListener('click', printDailyClientPDF);
+    document.getElementById('copyWhatsAppBtn').addEventListener('click', async () => {
+      const text = document.getElementById('whatsappPreview').value;
+      try { await navigator.clipboard.writeText(text); } catch (e) { const ta = document.getElementById('whatsappPreview'); ta.select(); document.execCommand('copy'); }
+      showToast('Copied!');
+    });
+
+    document.getElementById('backupJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `SiteAttendance_Backup_${state.selectedDate}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); showToast('Backup downloaded');
+    });
+    document.getElementById('restoreJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { try { const parsed = JSON.parse(reader.result); if (parsed.workers && parsed.attendance) { state = { ...structuredClone(defaultState), ...parsed }; saveState(); render(); showToast('Backup restored'); } } catch (err) { showToast('Invalid file'); } };
+      reader.readAsText(file); e.target.value = '';
+    });
+
+    document.getElementById('printSheetBtn').addEventListener('click', () => {
+      document.getElementById('viewMonthly').classList.add('print-active');
+      window.print();
+      document.getElementById('viewMonthly').classList.remove('print-active');
+    });
+
+    render();
+
+    function silentSyncFromCloud() {
+      if (!state.cloudSyncUrl) return;
+      if (hasPendingLocalSync || (Date.now() - lastLocalEditAt < 45000)) return;
+      fetch(state.cloudSyncUrl).then(r => r.json()).then(data => {
+        if (hasPendingLocalSync || (Date.now() - lastLocalEditAt < 45000)) return;
+        const secs = ['boys', 'girls'];
+        let changed = false;
+        secs.forEach(sec => {
+          if (data[sec] && data[sec].workers) {
+            state.workers[sec] = data[sec].workers;
+            const rAtt = data[sec].attendance || {};
+            const lAtt = state.attendance[sec] || {};
+            Object.keys(rAtt).forEach(d => {
+              if (!lAtt[d]) lAtt[d] = {};
+              Object.keys(rAtt[d] || {}).forEach(id => {
+                if (!lAtt[d][id]) lAtt[d][id] = rAtt[d][id];
+              });
+            });
+            state.attendance[sec] = lAtt;
+            const rOT = data[sec].otHours || {};
+            const lOT = state.otHours[sec] || {};
+            Object.keys(rOT).forEach(d => {
+              if (!lOT[d]) lOT[d] = {};
+              Object.keys(rOT[d] || {}).forEach(id => {
+                if (lOT[d][id] === undefined) lOT[d][id] = rOT[d][id];
+              });
+            });
+            state.otHours[sec] = lOT;
+            changed = true;
+          }
+          if (state.role !== 'admin' && data[sec]) {
+            if (data[sec].remoteConfig) state.remoteConfig = data[sec].remoteConfig;
+            if (data[sec].projectTitle) state.projectTitle = data[sec].projectTitle;
+          }
+        });
+        if (changed) { saveState(); render(); }
+      }).catch(() => {});
+    }
+    silentSyncFromCloud();
+    if (state.role !== 'admin') {
+      setInterval(silentSyncFromCloud, 30000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) silentSyncFromCloud(); });
+    }
+
+  </script>
+</body>
+</html>
