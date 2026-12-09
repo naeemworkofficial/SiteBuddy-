@@ -2205,7 +2205,7 @@
         const data = await res.json();
         const secs = ['boys', 'girls'];
         secs.forEach(sec => {
-          if (data[sec] && data[sec].workers) {
+          if (data[sec] && data[sec].workers && data[sec].workers.length >= 10) {
             state.workers[sec] = data[sec].workers;
             state.attendance[sec] = data[sec].attendance || {};
             state.otHours[sec] = data[sec].otHours || {};
@@ -2252,8 +2252,8 @@
     // Event Listeners
     ['roleSelect', 'mobRoleSelect'].forEach(id => document.getElementById(id).addEventListener('change', (e) => { state.role = e.target.value; saveState(); render(); }));
     document.getElementById('attendanceDate').addEventListener('change', (e) => { if (!e.target.value) return; state.selectedDate = e.target.value; saveState(); render(); });
-    ['sideTabBoys', 'mobTabBoys'].forEach(id => document.getElementById(id).addEventListener('click', () => { if (state.role === 'admin') { state.activeSection = 'boys'; saveState(); render(); } }));
-    ['sideTabGirls', 'mobTabGirls'].forEach(id => document.getElementById(id).addEventListener('click', () => { if (state.role === 'admin') { state.activeSection = 'girls'; saveState(); render(); } }));
+    ['sideTabBoys', 'mobTabBoys'].forEach(id => document.getElementById(id).addEventListener('click', () => { state.activeSection = 'boys'; saveState(); render(); }));
+    ['sideTabGirls', 'mobTabGirls'].forEach(id => document.getElementById(id).addEventListener('click', () => { state.activeSection = 'girls'; saveState(); render(); }));
     document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => { state.activeView = btn.dataset.view; saveState(); render(); }));
 
     document.getElementById('rolloverMonthBtn').addEventListener('click', () => {

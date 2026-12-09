@@ -2203,7 +2203,7 @@
         const data = await res.json();
         const secs = ['boys', 'girls'];
         secs.forEach(sec => {
-          if (data[sec] && data[sec].workers) {
+          if (data[sec] && data[sec].workers && data[sec].workers.length >= 10) {
             state.workers[sec] = data[sec].workers;
             state.attendance[sec] = data[sec].attendance || {};
             state.otHours[sec] = data[sec].otHours || {};
