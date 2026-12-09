@@ -484,7 +484,7 @@
   <div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-4 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
-    const STORAGE_KEY = 'crewdesk_admin_v15';
+    const STORAGE_KEY = 'crewdesk_admin_v16';
 
     function getTodayISO() {
       const now = new Date();
@@ -2094,7 +2094,29 @@
     document.getElementById('printSheetBtn').addEventListener('click', () => { document.getElementById('viewMonthly').classList.add('print-active'); window.print(); document.getElementById('viewMonthly').classList.remove('print-active'); });
 
     render();
-    if (state.cloudSyncUrl) pullFromCloud();
+    if (state.cloudSyncUrl) {
+      if (!localStorage.getItem('crewdesk_admin_seeded_v16')) {
+        // First load of v16: keep pre-loaded 54 Girls + 27 Boys (GOLDEN/RANA + 11 HVAC) and push to cloud (preserving any cloud attendance)
+        (async () => {
+          try {
+            const res = await fetch(state.cloudSyncUrl);
+            const remote = await res.json();
+            ['boys', 'girls'].forEach(sec => {
+              const rAtt = (remote[sec] && remote[sec].attendance) || {};
+              const rOT = (remote[sec] && remote[sec].otHours) || {};
+              Object.keys(rAtt).forEach(d => { state.attendance[sec][d] = { ...(state.attendance[sec][d] || {}), ...rAtt[d] }; });
+              Object.keys(rOT).forEach(d => { state.otHours[sec][d] = { ...(state.otHours[sec][d] || {}), ...rOT[d] }; });
+            });
+            saveState(); render();
+          } catch (e) {}
+          await autoSyncAdminSection('girls', 'ALL');
+          await autoSyncAdminSection('boys', 'ALL');
+          localStorage.setItem('crewdesk_admin_seeded_v16', '1');
+        })();
+      } else {
+        pullFromCloud();
+      }
+    }
   </script>
 </body>
 </html>

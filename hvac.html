@@ -577,7 +577,7 @@
   <div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-4 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
-    const STORAGE_KEY = 'crewdesk_hvac_unified_v15';
+    const STORAGE_KEY = 'crewdesk_hvac_unified_v16';
 
     function getTodayISO() {
       const now = new Date();
@@ -2203,7 +2203,7 @@
         const data = await res.json();
         const secs = ['boys', 'girls'];
         secs.forEach(sec => {
-          if (data[sec] && data[sec].workers && data[sec].workers.length >= 10) {
+          if (data[sec] && data[sec].workers && data[sec].workers.length >= (state.workers[sec] || []).length) {
             state.workers[sec] = data[sec].workers;
             state.attendance[sec] = data[sec].attendance || {};
             state.otHours[sec] = data[sec].otHours || {};
